@@ -10,34 +10,41 @@
   p{color:#ccc;font-size:16px}
   button{background:#d4af37;color:#000;border:none;border-radius:12px;padding:16px 28px;font-size:18px;font-weight:bold;margin-top:20px}
   #bar{width:80%;max-width:300px;height:22px;border:2px solid #d4af37;border-radius:11px;margin-top:25px;overflow:hidden}
-  #lvl{height:100%;width:0;background:#d4af37;transition:width .05s}
+  #lvl{height:100%;width:0;background:#d4af37}
   #status{margin-top:20px;font-size:18px;min-height:50px}
   .ok{color:#4caf50}.err{color:#f44336}
 </style>
 </head>
 <body>
   <h1>İMANLI BİBLİYA</h1>
-  <p>Mikrofon testi</p>
+  <p>Mikrofon testi v2</p>
   <button id="btn">🎤 Mikrofonu yoxla</button>
   <div id="bar"><div id="lvl"></div></div>
   <div id="status"></div>
 <script>
 const btn=document.getElementById('btn'),lvl=document.getElementById('lvl'),st=document.getElementById('status');
+let ctx=null;
 btn.onclick=async()=>{
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();}
+  await ctx.resume();
   st.className='';st.textContent='Yoxlanılır...';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    st.className='err';st.textContent='❌ Bu APK mikrofonu dəstəkləmir (getUserMedia yoxdur)';return;
+    st.className='err';st.textContent='❌ getUserMedia yoxdur';return;
   }
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:true});
-    st.className='ok';st.textContent='✅ Mikrofon işləyir! Danışın — qızılı xətt tərpənməlidir.';
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const an=ctx.createAnalyser();an.fftSize=256;
+    await ctx.resume();
+    const an=ctx.createAnalyser();an.fftSize=512;
     ctx.createMediaStreamSource(s).connect(an);
-    const d=new Uint8Array(an.frequencyBinCount);
-    (function loop(){an.getByteFrequencyData(d);let m=0;for(const v of d)m=Math.max(m,v);lvl.style.width=(m/255*100)+'%';requestAnimationFrame(loop)})();
+    const d=new Uint8Array(an.fftSize);
+    st.className='ok';st.textContent='✅ Mikrofon işləyir! Danışın — qızılı xətt tərpənməlidir.';
+    setInterval(()=>{
+      an.getByteTimeDomainData(d);
+      let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));
+      lvl.style.width=Math.min(100,m/128*300)+'%';
+    },50);
   }catch(e){
-    st.className='err';st.textContent='❌ İcazə yoxdur: '+e.name;
+    st.className='err';st.textContent='❌ Xəta: '+e.name;
   }
 };
 </script>
