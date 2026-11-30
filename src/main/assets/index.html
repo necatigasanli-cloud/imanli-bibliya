@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mikrofon Testi</title>
+<style>
+  body{margin:0;background:#000;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;box-sizing:border-box;text-align:center}
+  h1{color:#d4af37;font-size:24px;margin-bottom:8px}
+  p{color:#ccc;font-size:16px}
+  button{background:#d4af37;color:#000;border:none;border-radius:12px;padding:16px 28px;font-size:18px;font-weight:bold;margin-top:20px}
+  #bar{width:80%;max-width:300px;height:22px;border:2px solid #d4af37;border-radius:11px;margin-top:25px;overflow:hidden}
+  #lvl{height:100%;width:0;background:#d4af37;transition:width .05s}
+  #status{margin-top:20px;font-size:18px;min-height:50px}
+  .ok{color:#4caf50}.err{color:#f44336}
+</style>
+</head>
+<body>
+  <h1>İMANLI BİBLİYA</h1>
+  <p>Mikrofon testi</p>
+  <button id="btn">🎤 Mikrofonu yoxla</button>
+  <div id="bar"><div id="lvl"></div></div>
+  <div id="status"></div>
+<script>
+const btn=document.getElementById('btn'),lvl=document.getElementById('lvl'),st=document.getElementById('status');
+btn.onclick=async()=>{
+  st.className='';st.textContent='Yoxlanılır...';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    st.className='err';st.textContent='❌ Bu APK mikrofonu dəstəkləmir (getUserMedia yoxdur)';return;
+  }
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    st.className='ok';st.textContent='✅ Mikrofon işləyir! Danışın — qızılı xətt tərpənməlidir.';
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const an=ctx.createAnalyser();an.fftSize=256;
+    ctx.createMediaStreamSource(s).connect(an);
+    const d=new Uint8Array(an.frequencyBinCount);
+    (function loop(){an.getByteFrequencyData(d);let m=0;for(const v of d)m=Math.max(m,v);lvl.style.width=(m/255*100)+'%';requestAnimationFrame(loop)})();
+  }catch(e){
+    st.className='err';st.textContent='❌ İcazə yoxdur: '+e.name;
+  }
+};
+</script>
+</body>
+</html>
