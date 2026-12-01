@@ -2,9 +2,16 @@ package az.imanli.bibliya;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -17,8 +24,10 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
 
     private static final int MIC_CODE = 1;
+    private static final int FILE_CODE = 2;
     private WebView web;
     private PermissionRequest pending;
+    private ValueCallback<Uri[]> fileCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +53,7 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            // Mikrofon icazəsi (səsli otaq üçün)
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> {
@@ -56,9 +66,52 @@ public class MainActivity extends Activity {
                     }
                 });
             }
+
+            // Fayl seçmək (Parametrlər → Bibliya mətni JSON faylı)
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, null), FILE_CODE);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
         });
 
+        web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    // Kopyala və Paylaş düymələri üçün
+    private class Bridge {
+        @JavascriptInterface
+        public void copy(String text) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("İMANLI BİBLİYA", text));
+            });
+        }
+
+        @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                try {
+                    startActivity(Intent.createChooser(i, null));
+                } catch (Exception ignored) {
+                }
+            });
+        }
     }
 
     @Override
@@ -75,11 +128,27 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
-        if (web.canGoBack()) {
-            web.goBack();
-        } else {
-            super.onBackPressed();
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CODE && fileCallback != null) {
+            fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            fileCallback = null;
         }
+    }
+
+    // Geri düyməsi: əvvəl tətbiqin öz səhifələrində geri gedir.
+    // Əsas səhifədə canlı otaq açıqdırsa, tətbiq bağlanmır, arxa plana keçir (zəng davam edir).
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript(
+                "(function(){try{if(window.appBack&&window.appBack())return 'b';"
+                        + "if(window.roomActive&&window.roomActive())return 'k';}catch(e){}return 'x';})()",
+                value -> {
+                    if (value != null && value.contains("k")) {
+                        moveTaskToBack(true);
+                    } else if (value == null || !value.contains("b")) {
+                        finish();
+                    }
+                });
     }
 }
