@@ -866,7 +866,7 @@ function renderAbout(){
 
 /* ===================== FREE İNCİL REQUEST ===================== */
 // Requests go to a private Telegram group through a bot. Fill in once the bot exists:
-const TG = { token: "9060020476:AAGMzRmOZY7AajfjjfSmqUNKIG0n7nqk3gM", chat: "-5594519907" };
+const TG = { token: "9060020476:AAGMzRmOZY7AajfjjfSmqUNKIG0n7nqk3gM", chat: "-1005842138808" };
 const CITIES = ["Bakı","Gəncə","Sumqayıt","Mingəçevir","Naxçıvan","Şirvan","Lənkəran","Şəki","Yevlax","Naftalan","Xankəndi","Şuşa",
  "Abşeron","Ağcabədi","Ağdam","Ağdaş","Ağstafa","Ağsu","Astara","Babək","Balakən","Beyləqan","Bərdə","Biləsuvar","Cəbrayıl","Cəlilabad","Culfa",
  "Daşkəsən","Füzuli","Gədəbəy","Goranboy","Göyçay","Göygöl","Hacıqabul","İmişli","İsmayıllı","Kəlbəcər","Kəngərli","Kürdəmir","Laçın","Lerik",
@@ -875,11 +875,15 @@ const CITIES = ["Bakı","Gəncə","Sumqayıt","Mingəçevir","Naxçıvan","Şirv
 let reqDone = null; // "ok" | "pending" after submit
 const outbox = { get(){ return store.get("imanli.outbox",[]); }, set(v){ store.set("imanli.outbox",v); } };
 
-async function tgSend(text){
+// If Telegram turns the group into a supergroup, its id changes; the app learns the new id and keeps sending.
+async function tgSend(text, retry=true){
  if(!TG.token || !TG.chat) return false;
+ const chat = store.get("imanli.tgChat", TG.chat);
  try{
-  const r = await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`, { method:"POST", body:new URLSearchParams({chat_id:TG.chat, text}) });
+  const r = await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`, { method:"POST", body:new URLSearchParams({chat_id:chat, text}) });
   const j = await r.json().catch(()=>({}));
+  const moved = j && j.parameters && j.parameters.migrate_to_chat_id;
+  if(moved && retry){ store.set("imanli.tgChat", String(moved)); return tgSend(text, false); }
   return r.ok && j.ok !== false;
  }catch(e){ return false; }
 }
