@@ -1,52 +1,1538 @@
-<!DOCTYPE html>
-<html lang="az">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mikrofon Testi</title>
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>İMANLI BİBLİYA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Serif+Display:wght@500;600&display=swap">
 <style>
-  body{margin:0;background:#000;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;box-sizing:border-box;text-align:center}
-  h1{color:#d4af37;font-size:24px;margin-bottom:8px}
-  p{color:#ccc;font-size:16px}
-  button{background:#d4af37;color:#000;border:none;border-radius:12px;padding:16px 28px;font-size:18px;font-weight:bold;margin-top:20px}
-  #bar{width:80%;max-width:300px;height:22px;border:2px solid #d4af37;border-radius:11px;margin-top:25px;overflow:hidden}
-  #lvl{height:100%;width:0;background:#d4af37}
-  #status{margin-top:20px;font-size:18px;min-height:50px}
-  .ok{color:#4caf50}.err{color:#f44336}
+/* Layout: one-column reading app, sticky top bar, fixed bottom tab bar; black ground, white scripture, gold for structure */
+:root{
+  --bg:#0a0907; --surface:#14120e; --surface-2:#1c1914; --line:#2b2720;
+  --text:#f7f3ea; --muted:#9c927e; --gold:#d6b25e; --gold-deep:#a8843a; --gold-soft:rgba(214,178,94,.13);
+  --danger:#e07a6a;
+  --f-display:"Noto Serif Display","Noto Serif",Georgia,serif;
+  --f-text:"Noto Serif",Georgia,"Times New Roman",serif;
+  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bar:rgba(10,9,7,.94); --tab:rgba(14,12,9,.97); --on-gold:#16120a; --votd-from:#1a160e; --votd-border:#3a3222; --shadow:rgba(0,0,0,.6);
+  --read: 19px;
+  --nav-h: 64px;
+  color-scheme: dark;
+}
+/* Reader skins chosen in Settings (independent of the host's light/dark setting) */
+:root[data-skin="white"]{
+  --bg:#ffffff; --surface:#faf8f3; --surface-2:#f3eee2; --line:#e6dfcf;
+  --text:#1d1a14; --muted:#776c58; --gold:#93701f; --gold-deep:#b8913e; --gold-soft:rgba(147,112,31,.12);
+  --danger:#b9483a; --bar:rgba(255,255,255,.94); --tab:rgba(255,255,255,.97); --on-gold:#fffaf0;
+  --votd-from:#f6ecd3; --votd-border:#e0cfa6; --shadow:rgba(60,45,20,.18); color-scheme:light;
+}
+:root[data-skin="sepia"]{
+  --bg:#efe2c4; --surface:#f6ebd2; --surface-2:#e7d6b0; --line:#d8c39a;
+  --text:#3a2c1a; --muted:#7a6445; --gold:#865718; --gold-deep:#a8783a; --gold-soft:rgba(134,87,24,.12);
+  --danger:#a5402f; --bar:rgba(239,226,196,.95); --tab:rgba(242,231,205,.97); --on-gold:#fff7e6;
+  --votd-from:#e9d3a3; --votd-border:#cfb078; --shadow:rgba(70,45,10,.2); color-scheme:light;
+}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.skin{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500}
+.skin[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.skin .sw{width:100%;max-width:84px;height:54px;border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px;border:1px solid rgba(128,110,80,.35)}
+.skin .sw i{display:block;height:4px;border-radius:2px}
+.skin .sw i:first-child{width:55%}
+.skin .sw i:not(:first-child){width:90%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--f-ui);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea{font:inherit;color:var(--text)}
+
+/* ---------- Splash ---------- */
+#splash{--bg:#0a0907;--text:#f7f3ea;--gold:#d6b25e;--gold-deep:#a8843a;position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px));perspective:700px;overflow:hidden;transition:opacity .5s ease}
+#splash.out{opacity:0}
+.sp-glow{position:absolute;width:140vmax;height:140vmax;border-radius:50%;background:radial-gradient(circle,rgba(214,178,94,.16) 0%,rgba(214,178,94,.04) 30%,transparent 55%);animation:glow 5s ease-out both}
+.sp-cross{position:relative;width:34px;height:52px;margin-bottom:6px;animation:fwd 1.2s cubic-bezier(.2,.7,.2,1) .1s both}
+.sp-cross::before,.sp-cross::after{content:"";position:absolute;background:linear-gradient(var(--gold),var(--gold-deep));border-radius:1px}
+.sp-cross::before{left:15px;top:0;width:4px;height:52px}
+.sp-cross::after{left:3px;top:13px;width:28px;height:4px}
+.sp-title{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,9vw,52px);letter-spacing:.08em;color:var(--gold);margin:0;text-wrap:balance;animation:fwd 1.5s cubic-bezier(.2,.7,.2,1) .45s both;text-shadow:0 0 30px rgba(214,178,94,.25)}
+.sp-rule{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:rule 1s ease 1.5s both}
+.sp-group{margin:0;font-family:var(--f-ui);font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--text);animation:fwd 1.2s cubic-bezier(.2,.7,.2,1) 1.8s both}
+.sp-name{margin:0;font-family:var(--f-display);font-size:20px;color:var(--gold);animation:fwd 1.2s cubic-bezier(.2,.7,.2,1) 2.3s both}
+.sp-motto{margin:18px 0 0;max-width:30ch;font-family:var(--f-text);font-style:italic;font-size:17px;line-height:1.6;color:var(--text);opacity:.92;animation:fwd 1.4s cubic-bezier(.2,.7,.2,1) 2.9s both}
+@keyframes fwd{from{opacity:0;transform:translateZ(-420px);filter:blur(8px)}to{opacity:1;transform:translateZ(0);filter:blur(0)}}
+@keyframes rule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes glow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+
+/* ---------- Shell ---------- */
+#app{max-width:680px;margin:0 auto;min-height:100%;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;min-height:56px;padding-block:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.topbar h1{flex:1;min-width:0;margin:0;font-family:var(--f-display);font-weight:600;font-size:19px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar h1 button{color:inherit;font:inherit}
+.brand{letter-spacing:.06em}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--gold);flex:none}
+.icon-btn:active{background:var(--gold-soft)}
+.icon-btn svg{width:22px;height:22px}
+.lang-pill{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.lang-pill button{padding:6px 11px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.lang-pill button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold)}
+.page{padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+
+.label{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.votd{position:relative;background:linear-gradient(160deg,var(--votd-from) 0%,var(--surface) 60%);border-color:var(--votd-border);overflow:hidden}
+.votd::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(214,178,94,.12),transparent 70%);pointer-events:none}
+.votd blockquote{margin:12px 0 10px;font-family:var(--f-text);font-size:calc(var(--read) + 1px);line-height:1.65;color:var(--text)}
+.votd cite{font-style:normal;font-family:var(--f-display);color:var(--gold);font-size:16px}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:500;color:var(--text)}
+.chip svg{width:16px;height:16px;color:var(--gold)}
+.chip:active,.chip.on{border-color:var(--gold);background:var(--gold-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;background:var(--gold);color:var(--on-gold);font-weight:600}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold-deep)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid rgba(224,122,106,.4)}
+.btn:disabled{opacity:.4}
+
+.continue{display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.continue .big{font-family:var(--f-display);font-size:22px;color:var(--text)}
+.continue .arrow{margin-left:auto;color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:left}
+.tile svg{width:24px;height:24px;color:var(--gold)}
+.tile b{font-weight:600;font-size:15px}
+.tile span{font-size:12px;color:var(--muted)}
+.tile:active{border-color:var(--gold-deep)}
+
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px dashed var(--gold-deep);background:var(--gold-soft);font-size:14px;line-height:1.5}
+.notice svg{flex:none;width:20px;height:20px;color:var(--gold);margin-top:1px}
+.notice button{color:var(--gold);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Books */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{padding:10px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-deep)}
+.book-list{display:flex;flex-direction:column}
+.book{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.book .n{width:30px;font-family:var(--f-ui);font-size:12px;color:var(--gold-deep);font-variant-numeric:tabular-nums}
+.book .t{flex:1;min-width:0;font-family:var(--f-text);font-size:17px}
+.book .c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.book:active .t{color:var(--gold)}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.ch{aspect-ratio:1;max-width:100%;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-family:var(--f-display);font-size:18px;font-variant-numeric:tabular-nums}
+.ch.read{border-color:var(--gold-deep);color:var(--gold)}
+.ch:active{background:var(--gold-soft)}
+
+/* Reader */
+.reader{padding-block:22px 8px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.reader h2{margin:0 0 4px;font-family:var(--f-display);font-weight:600;font-size:28px;color:var(--gold);text-align:center;text-wrap:balance}
+.reader .chno{display:block;text-align:center;font-family:var(--f-ui);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.verses{font-family:var(--f-text);font-size:var(--read);line-height:1.8;color:var(--text);max-width:65ch;margin:0 auto}
+.v{display:block;padding:3px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;position:relative;transition:background .2s}
+.v sup{font-family:var(--f-ui);font-size:.58em;font-weight:600;color:var(--gold);margin-right:6px;vertical-align:.5em;font-variant-numeric:tabular-nums}
+.v.sel{background:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(214,178,94,.35)}
+.v.fav::before{content:"";position:absolute;left:-4px;top:.75em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.v.flash{animation:flash 1.8s ease}
+@keyframes flash{0%,40%{background:rgba(214,178,94,.28)}100%{background:transparent}}
+.demo-tag{display:inline-block;margin:0 0 14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-deep);border-radius:999px;padding:3px 10px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:65ch;margin:26px auto 0}
+.pager button{display:flex;align-items:center;justify-content:center;gap:6px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:14px}
+.pager button:disabled{opacity:.3}
+.pager svg{width:18px;height:18px;color:var(--gold)}
+.font-ctl{display:flex;align-items:center;gap:2px;flex:none}
+.font-ctl button{width:36px;height:36px;border-radius:10px;color:var(--gold);font-family:var(--f-display);font-weight:600}
+.font-ctl button:first-child{font-size:14px}.font-ctl button:last-child{font-size:20px}
+.font-ctl button:active{background:var(--gold-soft)}
+
+.actionbar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:25;display:flex;justify-content:center;padding-block:10px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));pointer-events:none}
+.actionbar .inner{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--surface-2);border:1px solid var(--gold-deep);border-radius:16px;padding:6px;box-shadow:0 12px 30px var(--shadow);max-width:100%;overflow-x:auto}
+.actionbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 9px;border-radius:11px;font-size:11px;font-weight:500;white-space:nowrap}
+.actionbar button svg{width:20px;height:20px;color:var(--gold)}
+.actionbar button:active{background:var(--gold-soft)}
+.actionbar .count{padding:0 10px;font-family:var(--f-display);color:var(--gold);font-size:16px}
+
+/* Search */
+.search-box{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px}
+.search-box:focus-within{border-color:var(--gold-deep)}
+.search-box svg{width:20px;height:20px;color:var(--gold);flex:none}
+.search-box input{flex:1;min-width:0;background:none;border:0;outline:none;padding:12px 0;font-size:16px}
+.result{display:block;width:100%;text-align:left;padding:14px 2px;border-bottom:1px solid var(--line)}
+.result .ref{font-family:var(--f-display);color:var(--gold);font-size:15px;margin-bottom:4px}
+.result .tx{font-family:var(--f-text);font-size:16px;line-height:1.6}
+.result mark{background:rgba(214,178,94,.25);color:var(--text);border-radius:3px;padding:0 1px}
+.empty{text-align:center;padding:36px 12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty svg{width:40px;height:40px;color:var(--gold-deep)}
+.empty p{margin:0;max-width:34ch}
+
+/* Favorites / history / prayers */
+.fav-item{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.fav-item .tx{font-family:var(--f-text);font-size:17px;line-height:1.65}
+.fav-item .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fav-item .meta .ref{font-family:var(--f-display);color:var(--gold);margin-right:auto}
+.mini{padding:6px 10px;border-radius:9px;font-size:12px;color:var(--muted);border:1px solid var(--line)}
+.mini:active{border-color:var(--gold-deep);color:var(--gold)}
+.mini.warn{color:var(--danger);border-color:rgba(224,122,106,.45)}
+.list-link{display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.list-link svg{width:22px;height:22px;color:var(--gold);flex:none}
+.list-link .t{flex:1;min-width:0}
+.list-link .t b{display:block;font-weight:500}
+.list-link .t span{font-size:12px;color:var(--muted)}
+.list-link .chev{width:18px;height:18px;color:var(--muted)}
+textarea.prayer{width:100%;min-height:110px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;font-family:var(--f-text);font-size:16px;line-height:1.6;outline:none}
+textarea.prayer:focus{border-color:var(--gold-deep)}
+.prayer-item.done .tx{color:var(--muted)}
+.badge{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--on-gold);background:var(--gold);border-radius:999px;padding:2px 8px}
+.lord{font-family:var(--f-text);font-size:var(--read);line-height:1.75}
+.lord sup{font-family:var(--f-ui);font-size:.58em;color:var(--gold);margin-right:4px}
+
+/* Settings */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.set-row .t{min-width:0}
+.set-row .t b{display:block;font-weight:500}
+.set-row .t span{font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.preview{font-family:var(--f-text);font-size:var(--read);line-height:1.7;padding:14px;border-radius:12px;background:var(--surface-2)}
+.src{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.src .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.src .head b{font-family:var(--f-display);font-size:18px;color:var(--gold)}
+.status{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.status.ok{background:rgba(214,178,94,.18);color:var(--gold)}
+.status.no{background:var(--surface-2);color:var(--muted)}
+.src .btns{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;line-height:1.55;color:var(--muted)}
+.small code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:5px;color:var(--text);word-break:break-all}
+.about{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px}
+.about .nm{font-family:var(--f-display);font-size:24px;color:var(--gold);letter-spacing:.06em}
+.about i{font-family:var(--f-text);color:var(--text);opacity:.85;max-width:30ch}
+
+/* Bottom nav */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:26;background:var(--tab);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar .inner{max-width:680px;margin:0 auto;height:var(--nav-h);display:grid;grid-template-columns:repeat(5,1fr)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:500;color:var(--muted);min-width:0}
+.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.tab svg{width:22px;height:22px}
+.tab[aria-current="page"]{color:var(--gold)}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%) translateY(10px);z-index:60;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Free İncil request */
+.gift{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;background:linear-gradient(135deg,var(--gold) 0%,var(--gold-deep) 100%);color:var(--on-gold);text-align:left;width:100%;box-shadow:0 8px 22px var(--shadow)}
+.gift>svg{width:36px;height:36px;flex:none}
+.gift .t{flex:1;min-width:0}
+.gift b{display:block;font-family:var(--f-display);font-weight:600;font-size:20px;line-height:1.25}
+.gift span{display:block;font-size:13px;line-height:1.45;opacity:.92;margin-top:3px}
+.gift .go{flex:none;width:22px;height:22px}
+.gift.small{max-width:65ch;margin:22px auto 0;padding:14px 16px}
+.gift.small b{font-size:17px}
+.gift:active{filter:brightness(.95)}
+.form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field>.lb{font-weight:600;font-size:14px}
+.field>.lb em{font-style:normal;color:var(--gold)}
+.inp{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;color:var(--text);outline:none;appearance:none;-webkit-appearance:none}
+.inp:focus{border-color:var(--gold-deep)}
+select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+textarea.inp{min-height:90px;resize:vertical;font-family:var(--f-ui)}
+.inp.bad{border-color:var(--danger)}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices label{position:relative}
+.choices input{position:absolute;opacity:0;pointer-events:none}
+.choices span{display:inline-block;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;cursor:pointer}
+.choices input:checked+span{border-color:var(--gold);background:var(--gold-soft);color:var(--gold);font-weight:600}
+.choices input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--muted)}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold);flex:none}
+.err{color:var(--danger);font-size:13px;margin:0}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 12px}
+.done .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold)}
+.done .ic svg{width:34px;height:34px}
+.done h2{margin:0;font-family:var(--f-display);color:var(--gold);font-size:24px;text-wrap:balance}
+.done p{margin:0;max-width:36ch;line-height:1.6}
+
+/* Audio player + downloads */
+.player{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:24;background:var(--surface-2);border-top:1px solid var(--gold-deep);box-shadow:0 -8px 24px var(--shadow);padding-block:8px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.player .in{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.player .top{display:flex;align-items:center;gap:6px}
+.player .ttl{flex:1;min-width:0}
+.player .ttl b{display:block;font-family:var(--f-display);font-weight:600;color:var(--gold);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .ttl span{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.pbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--gold);flex:none}
+.pbtn:active{background:var(--gold-soft)}
+.pbtn.main{background:var(--gold);color:var(--on-gold);width:46px;height:46px}
+.pbtn svg{width:22px;height:22px}
+.pbtn small{font-size:9px;font-weight:700;position:absolute}
+.speed{min-width:46px;height:32px;border-radius:9px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text);flex:none;font-variant-numeric:tabular-nums}
+.seek{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.seek input{flex:1;min-width:0}
+body.has-player #app{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 130px)}
+body.has-player .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 108px)}
+/* ---------- Live study room ---------- */
+.roombar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:24;background:var(--surface-2);border-top:1px solid var(--gold-deep);box-shadow:0 -8px 24px var(--shadow);padding-block:6px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+body.has-player .roombar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 100px)}
+.roombar .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.roombar .rb-t{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}
+.roombar .rb-t b{display:block;font-size:13px;font-weight:600;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roombar .rb-t span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#e0534a;box-shadow:0 0 0 0 rgba(224,83,74,.6);animation:livepulse 1.6s infinite}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(224,83,74,.55)}70%{box-shadow:0 0 0 9px rgba(224,83,74,0)}100%{box-shadow:0 0 0 0 rgba(224,83,74,0)}}
+.rbtn{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);color:var(--gold)}
+.rbtn svg{width:21px;height:21px}
+.rbtn.off{background:var(--danger);border-color:var(--danger);color:#fff}
+.rbtn.end{color:var(--danger);border-color:rgba(224,122,106,.45)}
+body.has-room #app{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 76px)}
+body.has-room.has-player #app{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 186px)}
+body.has-room .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 56px)}
+body.has-room.has-player .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 164px)}
+.v.live{background:var(--gold-soft);box-shadow:inset 3px 0 0 var(--gold)}
+.room-code{font-family:var(--f-display);font-size:46px;letter-spacing:.22em;color:var(--gold);line-height:1.1;margin:6px 0 4px}
+.room-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.room-or::before,.room-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.code-inp{font-size:28px;letter-spacing:.4em;text-align:center;font-family:var(--f-display)}
+.people{display:flex;flex-direction:column}
+.person{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:0}
+.person .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);font-weight:600;font-family:var(--f-display)}
+.person .nm{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person .nm small{color:var(--muted);font-weight:400}
+.person svg{flex:none;width:20px;height:20px;color:var(--gold)}
+.person svg.off{color:var(--danger)}
+.badge-gold{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--on-gold);background:var(--gold);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.room-acts{display:flex;gap:10px}
+.room-acts .btn{flex:1}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:6px auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-box{color:var(--danger);font-size:14px;margin:0}
+body.has-room .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 140px)}
+body.has-room.has-player .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 240px)}
+.au-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.au-row .t{flex:1;min-width:0}
+.au-row .t b{display:block;font-family:var(--f-text);font-weight:400;font-size:17px}
+.au-row .t span{font-size:12px;color:var(--muted)}
+.au-row .t span.ok{color:var(--gold)}
+.au-row .acts{display:flex;gap:6px;flex:none}
+.au-row.playing .t b{color:var(--gold)}
+.pbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:7px}
+.pbar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.mini.gold{color:var(--gold);border-color:var(--gold-deep)}
+
+@media (prefers-reduced-motion: reduce){
+  #splash *{animation-duration:.6s!important;animation-delay:0s!important;transform:none!important;filter:none!important}
+  .v.flash{animation:none}
+}
 </style>
-</head>
-<body>
-  <h1>İMANLI BİBLİYA</h1>
-  <p>Mikrofon testi v2</p>
-  <button id="btn">🎤 Mikrofonu yoxla</button>
-  <div id="bar"><div id="lvl"></div></div>
-  <div id="status"></div>
+
+<div id="splash" aria-label="İMANLI BİBLİYA">
+  <div class="sp-glow"></div>
+  <div class="sp-cross" aria-hidden="true"></div>
+  <h1 class="sp-title">İMANLI BİBLİYA</h1>
+  <div class="sp-rule"></div>
+  <p class="sp-group">Bərdə Xidməti Qrup</p>
+  <p class="sp-name">Necati Gasan</p>
+  <p class="sp-motto">“Dünyanın səsi susanda, Allahın Kəlamını dinlə…”</p>
+</div>
+
+<div id="app"></div>
+<div class="player" id="player" hidden></div>
+<div class="roombar" id="roombar" hidden></div>
+<div id="roomAudio" hidden></div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filepick" accept=".json,application/json" class="vh" tabindex="-1">
+
 <script>
-const btn=document.getElementById('btn'),lvl=document.getElementById('lvl'),st=document.getElementById('status');
-let ctx=null;
-btn.onclick=async()=>{
-  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();}
-  await ctx.resume();
-  st.className='';st.textContent='Yoxlanılır...';
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    st.className='err';st.textContent='❌ getUserMedia yoxdur';return;
-  }
-  try{
-    const s=await navigator.mediaDevices.getUserMedia({audio:true});
-    await ctx.resume();
-    const an=ctx.createAnalyser();an.fftSize=512;
-    ctx.createMediaStreamSource(s).connect(an);
-    const d=new Uint8Array(an.fftSize);
-    st.className='ok';st.textContent='✅ Mikrofon işləyir! Danışın — qızılı xətt tərpənməlidir.';
-    setInterval(()=>{
-      an.getByteTimeDomainData(d);
-      let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));
-      lvl.style.width=Math.min(100,m/128*300)+'%';
-    },50);
-  }catch(e){
-    st.className='err';st.textContent='❌ Xəta: '+e.name;
-  }
+(function(){
+"use strict";
+
+/* ===================== DATA ===================== */
+// [id, chapters, Azerbaijani name, Russian name]
+const BOOKS = [
+["GEN",50,"Yaradılış","Бытие"],["EXO",40,"Çıxış","Исход"],["LEV",27,"Levililər","Левит"],["NUM",36,"Saylar","Числа"],["DEU",34,"Qanunun Təkrarı","Второзаконие"],
+["JOS",24,"Yeşua","Иисус Навин"],["JDG",21,"Hakimlər","Судьи"],["RUT",4,"Rut","Руфь"],["1SA",31,"1 Şamuel","1 Царств"],["2SA",24,"2 Şamuel","2 Царств"],
+["1KI",22,"1 Padşahlar","3 Царств"],["2KI",25,"2 Padşahlar","4 Царств"],["1CH",29,"1 Salnamələr","1 Паралипоменон"],["2CH",36,"2 Salnamələr","2 Паралипоменон"],["EZR",10,"Ezra","Ездра"],
+["NEH",13,"Nehemya","Неемия"],["EST",10,"Ester","Есфирь"],["JOB",42,"Əyyub","Иов"],["PSA",150,"Zəbur","Псалтирь"],["PRO",31,"Süleymanın Məsəlləri","Притчи"],
+["ECC",12,"Vaiz","Екклесиаст"],["SNG",8,"Nəğmələr Nəğməsi","Песнь Песней"],["ISA",66,"Yeşaya","Исаия"],["JER",52,"Yeremya","Иеремия"],["LAM",5,"Yeremyanın Mərsiyələri","Плач Иеремии"],
+["EZK",48,"Yezekel","Иезекииль"],["DAN",12,"Daniel","Даниил"],["HOS",14,"Huşə","Осия"],["JOL",3,"Yoel","Иоиль"],["AMO",9,"Amos","Амос"],
+["OBA",1,"Avdiya","Авдий"],["JON",4,"Yunus","Иона"],["MIC",7,"Mikeya","Михей"],["NAM",3,"Nahum","Наум"],["HAB",3,"Habaqquq","Аввакум"],
+["ZEP",3,"Sefanya","Софония"],["HAG",2,"Haqqay","Аггей"],["ZEC",14,"Zəkəriyyə","Захария"],["MAL",4,"Malaki","Малахия"],
+["MAT",28,"Matta","От Матфея"],["MRK",16,"Mark","От Марка"],["LUK",24,"Luka","От Луки"],["JHN",21,"Yəhya","От Иоанна"],["ACT",28,"Həvarilərin İşləri","Деяния"],
+["ROM",16,"Romalılara","Римлянам"],["1CO",16,"1 Korinflilərə","1 Коринфянам"],["2CO",13,"2 Korinflilərə","2 Коринфянам"],["GAL",6,"Qalatiyalılara","Галатам"],["EPH",6,"Efeslilərə","Ефесянам"],
+["PHP",4,"Filipililərə","Филиппийцам"],["COL",4,"Koloslulara","Колоссянам"],["1TH",5,"1 Saloniklilərə","1 Фессалоникийцам"],["2TH",3,"2 Saloniklilərə","2 Фессалоникийцам"],["1TI",6,"1 Timoteyə","1 Тимофею"],
+["2TI",4,"2 Timoteyə","2 Тимофею"],["TIT",3,"Titə","Титу"],["PHM",1,"Filimona","Филимону"],["HEB",13,"İbranilərə","Евреям"],["JAS",5,"Yaqub","Иакова"],
+["1PE",5,"1 Peter","1 Петра"],["2PE",3,"2 Peter","2 Петра"],["1JN",5,"1 Yəhya","1 Иоанна"],["2JN",1,"2 Yəhya","2 Иоанна"],["3JN",1,"3 Yəhya","3 Иоанна"],
+["JUD",1,"Yəhuda","Иуды"],["REV",22,"Vəhy","Откровение"]
+];
+const OT_COUNT = 39;
+
+// Sample verses (Russian Synodal translation, 1876, public domain). Shown only until a full text is loaded.
+const DEMO = { az:{}, ru:{
+ "0:1:1":"В начале сотворил Бог небо и землю.",
+ "42:3:16":"Ибо так возлюбил Бог мир, что отдал Сына Своего Единородного, дабы всякий верующий в Него, не погиб, но имел жизнь вечную.",
+ "42:1:1":"В начале было Слово, и Слово было у Бога, и Слово было Бог.",
+ "42:14:6":"Иисус сказал ему: Я есмь путь и истина и жизнь; никто не приходит к Отцу, как только через Меня.",
+ "39:11:28":"Придите ко Мне, все труждающиеся и обремененные, и Я успокою вас;",
+ "39:5:9":"Блаженны миротворцы, ибо они будут наречены сынами Божиими.",
+ "39:6:9":"Молитесь же так: Отче наш, сущий на небесах! да святится имя Твое;",
+ "39:6:10":"да приидет Царствие Твое; да будет воля Твоя и на земле, как на небе;",
+ "39:6:11":"хлеб наш насущный дай нам на сей день;",
+ "39:6:12":"и прости нам долги наши, как и мы прощаем должникам нашим;",
+ "39:6:13":"и не введи нас в искушение, но избавь нас от лукавого. Ибо Твое есть Царство и сила и слава во веки. Аминь.",
+ "49:4:13":"Все могу в укрепляющем меня Иисусе Христе.",
+ "44:8:28":"Притом знаем, что любящим Бога, призванным по Его изволению, все содействует ко благу.",
+ "22:41:10":"не бойся, ибо Я с тобою; не смущайся, ибо Я Бог твой; Я укреплю тебя, и помогу тебе, и поддержу тебя десницею правды Моей.",
+ "23:29:11":"Ибо только Я знаю намерения, какие имею о вас, говорит Господь, намерения во благо, а не на зло, чтобы дать вам будущность и надежду.",
+ "19:3:5":"Надейся на Господа всем сердцем твоим, и не полагайся на разум твой.",
+ "45:13:4":"Любовь долготерпит, милосердствует, любовь не завидует, любовь не превозносится, не гордится,",
+ "57:11:1":"Вера же есть осуществление ожидаемого и уверенность в невидимом.",
+ "61:4:8":"Кто не любит, тот не познал Бога, потому что Бог есть любовь."
+}};
+const VOTD = [[42,3,16],[22,41,10],[39,11,28],[19,3,5],[49,4,13],[44,8,28],[23,29,11],[42,14,6],[57,11,1],[61,4,8],[45,13,4],[42,1,1],[39,5,9],[0,1,1]];
+
+/* ===================== I18N ===================== */
+const STR = {
+ az:{ home:"Əsas", books:"Kitablar", search:"Axtarış", favs:"Seçilmişlər", more:"Daha çox",
+  votd:"Günün ayəsi", cont:"Oxumağa davam et", start:"Oxumağa başla", startSub:"Yaradılış 1",
+  ot:"Əhdi-Ətiq", nt:"Əhdi-Cədid", chapters:"fəsil", chapter:"Fəsil",
+  prayer:"Dua", prayerSub:"Rəbbin duası və dualarım", history:"Oxu tarixçəsi", historySub:"Son oxuduğun fəsillər",
+  settings:"Parametrlər", settingsSub:"Dil, şrift, Bibliya mətni", about:"Haqqında",
+  copy:"Kopyala", share:"Paylaş", fav:"Seçilmişlərə", unfav:"Seçilmişdən sil", clear:"Ləğv et",
+  copied:"Kopyalandı", sharedCopied:"Mətn kopyalandı — istədiyin yerə yapışdır", copyFail:"Kopyalamaq alınmadı",
+  added:"Seçilmişlərə əlavə edildi", removed:"Seçilmişlərdən silindi",
+  prev:"Əvvəlki", next:"Növbəti",
+  noText:"Bu dil üçün Bibliya mətni hələ yüklənməyib.", noTextBtn:"Mətni yüklə",
+  demoNote:"Nümunə ayələr", demoChapter:"Bu fəslin tam mətni yüklənməyib. Aşağıda yalnız nümunə ayələr var.",
+  emptyChapter:"Bu fəslin mətni yüklənməyib.",
+  searchPh:"Söz və ya ayə: məs. «məhəbbət», «Yəhya 3:16»", searchHint:"Söz, ifadə və ya ayə istinadı yaz. Məsələn: Yəhya 3:16, Zəbur 23, Matta 5",
+  results:"nəticə", noResults:"Heç nə tapılmadı", tooMany:"Yalnız ilk 300 nəticə göstərilir", goTo:"Keç",
+  favEmpty:"Hələ seçilmiş ayə yoxdur. Oxuyarkən ayəyə toxun və «Seçilmişlərə» düyməsini bas.",
+  histEmpty:"Tarixçə boşdur. Oxuduğun fəsillər burada görünəcək.", clearHist:"Tarixçəni təmizlə", confirm:"Təsdiq üçün yenidən toxun",
+  lord:"Rəbbin duası", lordRef:"Matta 6:9-13", myPrayers:"Dualarım", prayerPh:"Duanı bura yaz…", save:"Saxla",
+  answered:"Cavablandı", markAnswered:"Cavablandı kimi qeyd et", undo:"Geri al", del:"Sil", prayerEmpty:"Hələ dua yazılmayıb.",
+  saved:"Saxlandı", lang:"Tətbiqin dili", langSub:"Menyu və Bibliya mətni seçilmiş dildə göstərilir",
+  skin:"Tema", skinSub:"Oxu ekranının rəngi", skWhite:"Ağ", skDark:"Qara-Qızılı", skSepia:"Sepiya", font:"Şrift ölçüsü", fontPreview:"Başlanğıcda Allah göyləri və yeri yaratdı.",
+  sources:"Bibliya mətni (internetsiz oxu)", loaded:"Yüklənib", notLoaded:"Yüklənməyib",
+  pick:"JSON faylı seç", remove:"Sil", verses:"ayə",
+  srcHelp:"Mətn telefonda saxlanır və internetsiz oxunur. JSON faylında 66 kitab kanonik ardıcıllıqla olmalıdır: hər kitabın <code>chapters</code> massivi, hər fəsil ayə sətirlərinin massividir.",
+  srcAz:"Azərbaycan dilində Müqəddəs Kitab tərcüməsi müəllif hüququ ilə qorunur. Mətni yalnız naşirin icazəsi ilə əlavə edin.",
+  srcRu:"Sinodal tərcümə (1876) ictimai mülkiyyətdədir. Məs. github.com/thiagobodruk/bible reposundakı <code>ru_synodal.json</code> faylı birbaşa uyğundur.",
+  importOk:"Yükləndi", importBad:"Fayl tanınmadı: 66 kitablıq Bibliya JSON faylı lazımdır", importing:"Yüklənir…",
+  version:"Versiya 1.1", textless:"mətn yoxdur", readingNow:"Son oxunan",
+  audio:"Səsli Bibliya", audioSub:"Əhdi-Cədid · bir dəfə yüklə, internetsiz dinlə",
+  auInfo:"Kitabın səsini internet olanda bir dəfə yükləyin. Sonra internet olmadan dinləyə bilərsiniz.",
+  auDl:"Yüklə", auPlay:"Dinlə", auPause:"Dayandır", auLoading:"Yüklənir", auReady:"Yüklənib · internetsiz", auNone:"Yüklənməyib",
+  auNotYet:"Bu kitabın səsi hələ əlavə olunmayıb", auFail:"Yükləmək alınmadı. İnterneti yoxlayın.", auNeed:"Əvvəlcə bu kitabın səsini yükləyin",
+  auDone:"Səs yükləndi", auWeb:"Səs yükləmə Android tətbiqində işləyir. Bu önizləmədə işləməyə bilər.", auListen:"Dinlə", auClose:"Bağla", auOnline:"İnternetlə dinlə",
+  gTitle:"Pulsuz İncil əldə edin", gSub:"İncil kitabını sizə məmnuniyyətlə hədiyyə edərik. Müraciətinizi gözləyirik.", gShort:"İncil kitabını pulsuz hədiyyə edirik",
+  gIntro:"Zəhmət olmasa, aşağıdakı formu doldurun. Müraciətiniz Bərdə Xidməti Qrupa çatdırılacaq və xidmət qrupumuz ən qısa zamanda sizinlə əlaqə saxlayacaq. Kitab tamamilə pulsuzdur.",
+  fName:"Adınız və soyadınız", fPhone:"Telefon (WhatsApp / Telegram)", fCity:"Şəhər / rayon", fCityPick:"Seçin…", fCityOther:"Digər / xarici ölkə",
+  fAge:"Yaşınız", fParent:"18 yaşdan kiçik olduğunuz üçün kitab valideyninizin (qəyyumunuzun) razılığı ilə verilir. Əlaqə valideyninizlə saxlanılacaq.",
+  fPName:"Valideynin (qəyyumun) adı", fPPhone:"Valideynin (qəyyumun) telefonu", fPConsent:"Valideynim (qəyyumum) bu müraciətdən xəbərdardır və razılıq verir.",
+  fHow:"Kitabı necə almaq sizə rahatdır?", hwMeet:"Görüşdə", hwPost:"Poçtla", hwAny:"Fərq etmir", fNote:"Əlavə qeyd (istəyə görə)", fNotePh:"Məsələn, zəng üçün sizə uyğun vaxt",
+  fConsent:"Məlumatlarımın yalnız kitabın çatdırılması və mənimlə əlaqə üçün istifadə olunmasına razıyam.",
+  fSend:"Müraciəti göndər", fReq:"Zəhmət olmasa, ulduzla (*) işarələnmiş xanaları doldurun.", fWait:"Müraciətiniz artıq qəbul olunub. Zəhmət olmasa, bir dəqiqə sonra yenidən cəhd edin.",
+  dOkT:"Müraciətiniz qəbul olundu", dOk:"Göstərdiyiniz maraq üçün təşəkkür edirik! Xidmət qrupumuz ən qısa zamanda sizinlə əlaqə saxlayacaq. Allah sizi bərəkətli etsin.",
+  dPendT:"Müraciətiniz saxlanıldı", dPend:"Hazırda internet bağlantısı yoxdur. Müraciətiniz telefonunuzda saxlanıldı və internet bərpa olunan kimi avtomatik göndəriləcək.",
+  dBack:"Əsas səhifəyə qayıt", auNoStore:"Bu telefonda səs saxlanmadı. «İnternetlə dinlə» düyməsindən istifadə edin."
+ },
+ ru:{ home:"Главная", books:"Книги", search:"Поиск", favs:"Избранное", more:"Ещё",
+  votd:"Стих дня", cont:"Продолжить чтение", start:"Начать чтение", startSub:"Бытие 1",
+  ot:"Ветхий Завет", nt:"Новый Завет", chapters:"гл.", chapter:"Глава",
+  prayer:"Молитва", prayerSub:"Молитва Господня и мои молитвы", history:"История чтения", historySub:"Недавно прочитанные главы",
+  settings:"Настройки", settingsSub:"Язык, шрифт, текст Библии", about:"О приложении",
+  copy:"Копировать", share:"Поделиться", fav:"В избранное", unfav:"Убрать", clear:"Отмена",
+  copied:"Скопировано", sharedCopied:"Текст скопирован — вставьте его куда нужно", copyFail:"Не удалось скопировать",
+  added:"Добавлено в избранное", removed:"Удалено из избранного",
+  prev:"Назад", next:"Далее",
+  noText:"Текст Библии для этого языка ещё не загружен.", noTextBtn:"Загрузить текст",
+  demoNote:"Примеры стихов", demoChapter:"Полный текст главы не загружен. Ниже только примеры стихов.",
+  emptyChapter:"Текст этой главы не загружен.",
+  searchPh:"Слово или стих: напр. «любовь», «Ин 3:16»", searchHint:"Введите слово, фразу или ссылку. Например: Иоанна 3:16, Псалтирь 22, Матфея 5",
+  results:"результатов", noResults:"Ничего не найдено", tooMany:"Показаны первые 300 результатов", goTo:"Перейти",
+  favEmpty:"Избранных стихов пока нет. Коснитесь стиха при чтении и нажмите «В избранное».",
+  histEmpty:"История пуста. Здесь появятся прочитанные главы.", clearHist:"Очистить историю", confirm:"Коснитесь ещё раз для подтверждения",
+  lord:"Молитва Господня", lordRef:"От Матфея 6:9-13", myPrayers:"Мои молитвы", prayerPh:"Напишите молитву…", save:"Сохранить",
+  answered:"Отвечена", markAnswered:"Отметить как отвеченную", undo:"Вернуть", del:"Удалить", prayerEmpty:"Молитв пока нет.",
+  saved:"Сохранено", lang:"Язык приложения", langSub:"Меню и текст Библии показываются на выбранном языке",
+  skin:"Тема", skinSub:"Цвет экрана чтения", skWhite:"Белая", skDark:"Чёрно-золотая", skSepia:"Сепия", font:"Размер шрифта", fontPreview:"В начале сотворил Бог небо и землю.",
+  sources:"Текст Библии (чтение без интернета)", loaded:"Загружен", notLoaded:"Не загружен",
+  pick:"Выбрать JSON-файл", remove:"Удалить", verses:"стихов",
+  srcHelp:"Текст хранится на телефоне и читается без интернета. В JSON-файле должно быть 66 книг в каноническом порядке: у каждой книги массив <code>chapters</code>, каждая глава — массив строк-стихов.",
+  srcAz:"Перевод Библии на азербайджанский язык защищён авторским правом. Добавляйте текст только с разрешения издателя.",
+  srcRu:"Синодальный перевод (1876) находится в общественном достоянии. Например, файл <code>ru_synodal.json</code> из репозитория github.com/thiagobodruk/bible подходит напрямую.",
+  importOk:"Загружено", importBad:"Файл не распознан: нужен JSON-файл Библии из 66 книг", importing:"Загрузка…",
+  version:"Версия 1.1", textless:"нет текста", readingNow:"Последнее чтение",
+  audio:"Аудио Библия", audioSub:"Новый Завет · скачайте один раз, слушайте без интернета",
+  auInfo:"Скачайте аудио книги один раз при наличии интернета. Потом его можно слушать без интернета.",
+  auDl:"Скачать", auPlay:"Слушать", auPause:"Пауза", auLoading:"Загрузка", auReady:"Скачано · без интернета", auNone:"Не скачано",
+  auNotYet:"Аудио этой книги ещё не добавлено", auFail:"Не удалось скачать. Проверьте интернет.", auNeed:"Сначала скачайте аудио этой книги",
+  auDone:"Аудио скачано", auWeb:"Скачивание аудио работает в Android-приложении. В этом просмотре может не работать.", auListen:"Слушать", auClose:"Закрыть", auOnline:"Слушать онлайн",
+  gTitle:"Получите Евангелие бесплатно", gSub:"Мы с радостью подарим вам Евангелие. Будем рады вашей заявке.", gShort:"Дарим Евангелие бесплатно",
+  gIntro:"Пожалуйста, заполните форму ниже. Ваша заявка поступит в Бярдинскую служебную группу, и наши служители свяжутся с вами в ближайшее время. Книга совершенно бесплатна.",
+  fName:"Имя и фамилия", fPhone:"Телефон (WhatsApp / Telegram)", fCity:"Город / район", fCityPick:"Выберите…", fCityOther:"Другое / за рубежом",
+  fAge:"Ваш возраст", fParent:"Так как вам меньше 18 лет, книга передаётся с согласия родителей (опекуна). Связь будет с вашим родителем.",
+  fPName:"Имя родителя (опекуна)", fPPhone:"Телефон родителя (опекуна)", fPConsent:"Мой родитель (опекун) знает об этой заявке и даёт согласие.",
+  fHow:"Как вам удобнее получить книгу?", hwMeet:"При встрече", hwPost:"По почте", hwAny:"Не важно", fNote:"Дополнительно (по желанию)", fNotePh:"Например, удобное время для звонка",
+  fConsent:"Я согласен(на), что мои данные будут использованы только для передачи книги и связи со мной.",
+  fSend:"Отправить заявку", fReq:"Пожалуйста, заполните поля, отмеченные звёздочкой (*).", fWait:"Ваша заявка уже принята. Пожалуйста, попробуйте через минуту.",
+  dOkT:"Ваша заявка принята", dOk:"Благодарим за ваш интерес! Наши служители свяжутся с вами в ближайшее время. Божьих благословений!",
+  dPendT:"Заявка сохранена", dPend:"Сейчас нет подключения к интернету. Заявка сохранена на телефоне и будет отправлена автоматически, как только появится интернет.",
+  dBack:"На главную", auNoStore:"Не удалось сохранить аудио на этом телефоне. Используйте «Слушать онлайн»."
+ }
 };
+
+Object.assign(STR.az,{
+ room:"Canlı Araşdırma", roomSub:"Səsli zəng · hamı eyni ayəni görür",
+ rmIntro:"2–5 nəfər səsli danışaraq birlikdə Kəlamı araşdırın. Aparıcı fəsil açanda o fəsil hamının ekranında açılır. Ayəni seçib «Hamıya göstər» basanda o ayə hamıda qızılı rənglə işıqlanır. İnternet və mikrofon lazımdır.",
+ rmName:"Adınız", rmNamePh:"Məs. Necati", rmCreate:"Otaq yarat", rmOr:"və ya", rmCode:"Otaq kodu", rmCodePh:"0000", rmJoin:"Qoşul",
+ rmConnecting:"Qoşulur…", rmCancel:"Ləğv et", rmLeave:"Otaqdan çıx", rmEnd:"Otağı bağla", rmMute:"Səsi bağla", rmUnmute:"Səsi aç",
+ rmShareCode:"Kodu paylaş", rmShareMsg:"İMANLI BİBLİYA · Canlı Araşdırma\nOtağa qoşulmaq üçün kod: ", rmPeople:"İştirakçılar", rmHost:"Aparıcı", rmYou:"(siz)",
+ rmNow:"Hazırda açıq", rmNothing:"Hələ heç bir fəsil paylaşılmayıb", rmOpen:"Aç", rmLive:"Canlı", rmPersons:"nəfər",
+ rmTipHost:"Siz aparıcısınız: açdığınız hər fəsil hamıda avtomatik açılır.", rmTipGuest:"Aparıcı fəsil açanda sizdə də açılacaq. Ayəni seçib «Hamıya göstər» basa bilərsiniz.",
+ rmShowAll:"Hamıya göstər", rmShared:"Hamıya göstərildi", rmJoined:"qoşuldu", rmLeft:"çıxdı", rmCreated:"Otaq yaradıldı",
+ rmNeedName:"Zəhmət olmasa, adınızı yazın", rmBadCode:"Kod 4 rəqəmdən ibarət olmalıdır",
+ rmNoMic:"Mikrofona icazə verilmədi. Telefonun parametrlərindən icazə verin.", rmNoNet:"Serverə qoşulmaq alınmadı. İnterneti yoxlayın.",
+ rmNotFound:"Bu kodla otaq tapılmadı. Kodu yoxlayın.", rmFull:"Otaq doludur (ən çox 5 nəfər).", rmEnded:"Otaq bağlandı", rmLostNet:"Bağlantı kəsildi"
+});
+Object.assign(STR.ru,{
+ room:"Живое изучение", roomSub:"Голосовой звонок · все видят один стих",
+ rmIntro:"2–5 человек изучают Слово вместе в голосовом звонке. Когда ведущий открывает главу, она открывается у всех. Выделите стих и нажмите «Показать всем» — он подсветится золотым у всех. Нужны интернет и микрофон.",
+ rmName:"Ваше имя", rmNamePh:"Напр. Николай", rmCreate:"Создать комнату", rmOr:"или", rmCode:"Код комнаты", rmCodePh:"0000", rmJoin:"Войти",
+ rmConnecting:"Подключение…", rmCancel:"Отмена", rmLeave:"Выйти", rmEnd:"Закрыть комнату", rmMute:"Выкл. микрофон", rmUnmute:"Вкл. микрофон",
+ rmShareCode:"Поделиться кодом", rmShareMsg:"İMANLI BİBLİYA · Живое изучение\nКод для входа в комнату: ", rmPeople:"Участники", rmHost:"Ведущий", rmYou:"(вы)",
+ rmNow:"Сейчас открыто", rmNothing:"Глава ещё не открыта", rmOpen:"Открыть", rmLive:"В эфире", rmPersons:"чел.",
+ rmTipHost:"Вы ведущий: каждая открытая вами глава автоматически открывается у всех.", rmTipGuest:"Когда ведущий откроет главу, она откроется и у вас. Можно выделить стих и нажать «Показать всем».",
+ rmShowAll:"Показать всем", rmShared:"Показано всем", rmJoined:"вошёл(ла)", rmLeft:"вышел(ла)", rmCreated:"Комната создана",
+ rmNeedName:"Пожалуйста, введите имя", rmBadCode:"Код должен состоять из 4 цифр",
+ rmNoMic:"Нет доступа к микрофону. Разрешите его в настройках телефона.", rmNoNet:"Не удалось подключиться к серверу. Проверьте интернет.",
+ rmNotFound:"Комната с таким кодом не найдена. Проверьте код.", rmFull:"Комната заполнена (максимум 5 человек).", rmEnded:"Комната закрыта", rmLostNet:"Связь потеряна"
+});
+STR.az.version="Versiya 1.2"; STR.ru.version="Версия 1.2";
+
+/* ===================== STATE ===================== */
+const store = {
+ get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+ set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+const S = Object.assign({lang:"az", skin:"white", audioRate:1, audioPos:{}, font:19, testament:"OT", favs:[], hist:[], last:null, prayers:[]}, store.get("imanli.state",{}));
+const save = () => store.set("imanli.state", S);
+const BIBLES = { az:null, ru:null };
+
+const DB = {
+ db:null,
+ open(){ return new Promise(res=>{ try{ const r=indexedDB.open("imanli",2); r.onupgradeneeded=()=>{ const d=r.result; ["bibles","audio"].forEach(n=>{ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess=()=>{this.db=r.result;res(true)}; r.onerror=()=>res(false); }catch(e){ res(false); } }); },
+ tx(mode,st){ return this.db.transaction(st,mode).objectStore(st); },
+ get(k,st="bibles"){ return new Promise(res=>{ if(!this.db) return res(null); try{ const q=this.tx("readonly",st).get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null);}catch(e){res(null)} }); },
+ keys(st){ return new Promise(res=>{ if(!this.db) return res([]); try{ const q=this.tx("readonly",st).getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]);}catch(e){res([])} }); },
+ put(k,v,st="bibles"){ return new Promise(res=>{ if(!this.db) return res(false); try{ const q=this.tx("readwrite",st).put(v,k); q.onsuccess=()=>res(true); q.onerror=()=>res(false);}catch(e){res(false)} }); },
+ del(k,st="bibles"){ return new Promise(res=>{ if(!this.db) return res(false); try{ const q=this.tx("readwrite",st).delete(k); q.onsuccess=()=>res(true); q.onerror=()=>res(false);}catch(e){res(false)} }); }
+};
+
+/* ===================== HELPERS ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const T = k => (STR[S.lang][k] ?? STR.az[k] ?? k);
+const bookName = (b, L=S.lang) => BOOKS[b][L==="ru"?3:2];
+const chapterCount = (b, L=S.lang) => { const bb=BIBLES[L]; return bb && bb[b] && bb[b].length ? bb[b].length : BOOKS[b][1]; };
+function verseText(L,b,c,v){
+ const bb=BIBLES[L];
+ if(bb && bb[b] && bb[b][c-1] && bb[b][c-1][v-1]!=null) return bb[b][c-1][v-1];
+ return DEMO[L][`${b}:${c}:${v}`] || null;
+}
+function chapterVerses(L,b,c){
+ const bb=BIBLES[L];
+ if(bb && bb[b] && bb[b][c-1]) return {full:true, list:bb[b][c-1].map((t,i)=>[i+1,t])};
+ const pre=`${b}:${c}:`, list=[];
+ for(const k in DEMO[L]) if(k.startsWith(pre)) list.push([+k.slice(pre.length), DEMO[L][k]]);
+ list.sort((a,b)=>a[0]-b[0]);
+ return {full:false, list};
+}
+const norm = s => s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ə/g,"e").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ç/g,"c").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ё/g,"е").replace(/[\s.]/g,"");
+const normWord = s => s.toLocaleLowerCase(S.lang==="az"?"tr":"ru").replace(/ё/g,"е");
+const MONTHS = { az:["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"], ru:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"] };
+const fmtDate = t => { const d=new Date(t); return `${d.getDate()} ${MONTHS[S.lang][d.getMonth()]} ${d.getFullYear()}`; };
+
+let toastTimer;
+function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2200); }
+
+async function copyText(t){
+ try{ if(window.AndroidBridge && AndroidBridge.copy){ AndroidBridge.copy(t); return true; } }catch(e){}
+ try{ await navigator.clipboard.writeText(t); return true; }
+ catch(e){
+  const ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:0;left:0;opacity:0";
+  document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){} ta.remove(); return ok;
+ }
+}
+async function shareText(t){
+ try{ if(window.AndroidBridge && AndroidBridge.share){ AndroidBridge.share(t); return; } }catch(e){}
+ const ok = await copyText(t);
+ toast(ok ? T("sharedCopied") : T("copyFail"));
+}
+function formatShare(L,b,c,vs){
+ const lines = vs.map(v => vs.length>1 ? `${v} ${verseText(L,b,c,v)||""}` : (verseText(L,b,c,v)||""));
+ const ref = `${bookName(b,L)} ${c}:${vs.length>1 ? vs[0]+"-"+vs[vs.length-1] : vs[0]}`;
+ return `“${lines.join(" ")}”\n— ${ref}\n\nİMANLI BİBLİYA`;
+}
+
+/* ===================== ICONS ===================== */
+const I = {
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M12 13v5M10 15h4"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 6.5v6M9.5 8.8h5"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+ starF:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4M8.2 13.2l7.6 4"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ pray:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M10 5h4"/><path d="M8.5 21c-2-1.5-3.5-4-3.5-7l3-4c.8-1 2-.5 2 .6V15"/><path d="M15.5 21c2-1.5 3.5-4 3.5-7l-3-4c-.8-1-2-.5-2 .6V15"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>',
+ cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v18M7 8h10"/></svg>',
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5A1.5 1.5 0 0 1 6 3.5h12.5v14H6A1.5 1.5 0 0 0 4.5 19z"/><path d="M4.5 19A1.5 1.5 0 0 0 6 20.5h12.5v-3"/><path d="M11.5 7v6.5M9.2 9.2h4.6"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ headphones:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4" height="6.5" rx="1.5"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
+ rew:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><text x="12" y="15.5" font-size="7" font-family="Inter,sans-serif" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">15</text></svg>',
+ fwd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/><text x="12" y="15.5" font-size="7" font-family="Inter,sans-serif" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">15</text></svg>',
+ download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>',
+ micOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9.5V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.6 2.5"/><path d="M5.5 11a6.5 6.5 0 0 0 10.4 5.2M18.5 11a6.4 6.4 0 0 1-.5 2.5M12 17.5V21M9 21h6M4 4l16 16"/></svg>',
+ live:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.3.1 4 1.6 4.5 4.4"/></svg>',
+ phoneOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14.5c4.7-4.2 12.3-4.2 17 0l-2.2 2.6-3.3-1.4v-2.4a10 10 0 0 0-6 0v2.4l-3.3 1.4z"/></svg>',
+ upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>'
+};
+
+/* ===================== NAVIGATION ===================== */
+let view = {name:"home"};
+let stack = [];
+let sel = new Set();
+function go(v, push=true){ if(push) stack.push(view); view=v; sel=new Set(); render(); window.scrollTo(0,0); }
+function tab(name){ stack=[]; view={name}; sel=new Set(); render(); window.scrollTo(0,0); }
+function back(){ if(sel.size){ sel=new Set(); render(false); return true; } if(stack.length){ view=stack.pop(); sel=new Set(); render(); return true; } if(view.name!=="home"){ tab("home"); return true; } return false; }
+window.appBack = back; // used by the Android wrapper's back button
+
+function openChapter(b,c,v){
+ const L=S.lang; c=Math.max(1,Math.min(c,chapterCount(b,L)));
+ S.last={b,c};
+ const h=S.hist.filter(x=>!(x.b===b&&x.c===c)); h.unshift({b,c,t:Date.now()}); S.hist=h.slice(0,60); save();
+ if(typeof roomOnNavigate==="function") roomOnNavigate(b,c);
+ if(view.name==="reader"){ view={name:"reader",b,c,v}; sel=new Set(); render(); window.scrollTo(0,0); }
+ else go({name:"reader",b,c,v});
+}
+
+/* ===================== RENDER ===================== */
+function topbar(title, opts={}){
+ const backBtn = opts.back ? `<button class="icon-btn" data-act="back" aria-label="Back">${I.back}</button>` : "";
+ return `<header class="topbar">${backBtn}<h1 class="${opts.brand?"brand":""}">${title}</h1>${opts.right||""}</header>`;
+}
+const langPill = () => `<div class="lang-pill" role="group" aria-label="Language"><button data-lang="az" aria-pressed="${S.lang==="az"}">AZ</button><button data-lang="ru" aria-pressed="${S.lang==="ru"}">RU</button></div>`;
+const noTextNotice = () => BIBLES[S.lang] ? "" : `<div class="notice">${I.info}<div>${esc(T("noText"))} <button data-act="settings">${esc(T("noTextBtn"))}</button></div></div>`;
+
+function renderTabbar(){
+ const cur = ({home:"home",books:"books",chapters:"books",reader:"books",search:"search",favs:"favs"})[view.name] || "more";
+ const tabs=[["home",I.home,T("home")],["books",I.book,T("books")],["search",I.search,T("search")],["favs",I.star,T("favs")],["more",I.more,T("more")]];
+ $("#tabbar").innerHTML = `<div class="inner">${tabs.map(([k,ic,l])=>`<button class="tab" data-tab="${k}" ${cur===k?'aria-current="page"':""}>${ic}<span>${esc(l)}</span></button>`).join("")}</div>`;
+}
+
+function renderHome(){
+ const day = Math.floor((Date.now() - new Date().getTimezoneOffset()*60000)/86400000);
+ const L=S.lang;
+ let pick=null;
+ for(let i=0;i<VOTD.length;i++){ const r=VOTD[(day+i)%VOTD.length]; if(verseText(L,...r)){ pick=r; break; } }
+ let votd;
+ if(pick){
+  const [b,c,v]=pick, isFav=S.favs.some(f=>f.k===`${L}:${b}:${c}:${v}`);
+  votd=`<section class="card votd"><div class="label">${esc(T("votd"))}</div>
+   <blockquote>${esc(verseText(L,b,c,v))}</blockquote><cite>${esc(bookName(b))} ${c}:${v}</cite>
+   <div class="row-actions">
+    <button class="chip" data-votd="read" data-b="${b}" data-c="${c}" data-v="${v}">${I.book}${esc(T("goTo"))}</button>
+    <button class="chip ${isFav?"on":""}" data-votd="fav" data-b="${b}" data-c="${c}" data-v="${v}">${isFav?I.starF:I.star}${esc(isFav?T("unfav"):T("fav"))}</button>
+    <button class="chip" data-votd="copy" data-b="${b}" data-c="${c}" data-v="${v}">${I.copy}${esc(T("copy"))}</button>
+    <button class="chip" data-votd="share" data-b="${b}" data-c="${c}" data-v="${v}">${I.share}${esc(T("share"))}</button>
+   </div></section>`;
+ } else {
+  const [b,c,v]=VOTD[day%VOTD.length];
+  votd=`<section class="card votd"><div class="label">${esc(T("votd"))}</div><blockquote class="muted">${esc(T("noText"))}</blockquote><cite>${esc(bookName(b))} ${c}:${v}</cite>
+   <div class="row-actions"><button class="chip" data-act="settings">${I.upload}${esc(T("noTextBtn"))}</button></div></section>`;
+ }
+ const last = S.last;
+ const cont = `<button class="card continue" data-open="${last?last.b:0}" data-c="${last?last.c:1}">
+   <div><div class="label">${esc(last?T("cont"):T("start"))}</div><div class="big">${last?esc(bookName(last.b))+" "+last.c:esc(T("startSub"))}</div></div>
+   <span class="arrow">${I.right}</span></button>`;
+ const gift = `<button class="gift" data-go="incil">${I.gift}<span class="t"><b>${esc(T("gTitle"))}</b><span>${esc(T("gSub"))}</span></span><span class="go">${I.right}</span></button>`;
+ return topbar("İMANLI BİBLİYA",{brand:true,right:langPill()}) + `<main class="page">
+  ${votd}${gift}${cont}
+  <button class="card continue" data-go="room"><span style="color:var(--gold);width:30px;height:30px;flex:none">${I.live}</span>
+   <div><div class="label">${esc(T("room"))}</div><div class="small muted" style="margin-top:3px">${esc(R.st==="live"?`${T("rmLive")} · ${R.code} · ${Object.keys(R.people).length} ${T("rmPersons")}`:T("roomSub"))}</div></div>
+   <span class="arrow">${R.st==="live"?'<span class="live-dot"></span>':I.right}</span></button>
+  <div class="tiles">
+   <button class="tile" data-go="prayer">${I.pray}<b>${esc(T("prayer"))}</b><span>${esc(T("prayerSub"))}</span></button>
+   <button class="tile" data-go="history">${I.clock}<b>${esc(T("history"))}</b><span>${esc(T("historySub"))}</span></button>
+   <button class="tile" data-go="audio">${I.headphones}<b>${esc(T("audio"))}</b><span>${esc(T("audioSub"))}</span></button>
+   <button class="tile" data-tab="favs">${I.star}<b>${esc(T("favs"))}</b><span>${S.favs.length} ${esc(T("verses"))}</span></button>
+  </div>
+  ${noTextNotice()}
+ </main>`;
+}
+
+function renderBooks(){
+ const ot=S.testament!=="NT";
+ const from=ot?0:OT_COUNT, to=ot?OT_COUNT:BOOKS.length;
+ let rows="";
+ for(let b=from;b<to;b++) rows+=`<button class="book" data-book="${b}"><span class="n">${b-from+1}</span><span class="t">${esc(bookName(b))}</span><span class="c">${chapterCount(b)} ${esc(T("chapters"))}</span></button>`;
+ return topbar(esc(T("books")),{right:langPill()}) + `<main class="page">
+  <div class="seg" role="group"><button data-testament="OT" aria-pressed="${ot}">${esc(T("ot"))}</button><button data-testament="NT" aria-pressed="${!ot}">${esc(T("nt"))}</button></div>
+  <div class="book-list">${rows}</div></main>`;
+}
+
+function renderChapters(){
+ const b=view.b, n=chapterCount(b);
+ const readSet=new Set(S.hist.filter(h=>h.b===b).map(h=>h.c));
+ let cells=""; for(let c=1;c<=n;c++) cells+=`<button class="ch ${readSet.has(c)?"read":""}" data-open="${b}" data-c="${c}" aria-label="${esc(T("chapter"))} ${c}">${c}</button>`;
+ return topbar(esc(bookName(b)),{back:true}) + `<main class="page"><div class="label">${esc(b<OT_COUNT?T("ot"):T("nt"))} · ${n} ${esc(T("chapters"))}</div><div class="ch-grid">${cells}</div></main>`;
+}
+
+function renderReader(){
+ const {b,c}=view, L=S.lang, n=chapterCount(b);
+ const data=chapterVerses(L,b,c);
+ const favSet=new Set(S.favs.filter(f=>f.lang===L&&f.b===b&&f.c===c).map(f=>f.v));
+ let body="";
+ if(!data.full){
+  body += data.list.length ? `<div class="notice">${I.info}<div>${esc(T("demoChapter"))} <button data-act="settings">${esc(T("noTextBtn"))}</button></div></div><br><span class="demo-tag">${esc(T("demoNote"))}</span>`
+                           : `<div class="notice">${I.info}<div>${esc(T("emptyChapter"))} <button data-act="settings">${esc(T("noTextBtn"))}</button></div></div>`;
+ }
+ const liveSet=new Set(R.hl && R.st==="live" && R.hl.b===b && R.hl.c===c ? R.hl.vs : []);
+ body += `<div class="verses">${data.list.map(([v,t])=>`<span class="v ${sel.has(v)?"sel":""} ${favSet.has(v)?"fav":""} ${liveSet.has(v)?"live":""}" id="v${v}" data-v="${v}" role="button" tabindex="0"><sup>${v}</sup>${esc(t)}</span>`).join("")}</div>`;
+ const prevOk = c>1 || b>0, nextOk = c<n || b<BOOKS.length-1;
+ const right = (hasAudioBook(b)?`<button class="icon-btn" data-au-play="${b}" aria-label="${esc(T("auListen"))}">${I.headphones}</button>`:"") + `<div class="font-ctl"><button data-font="-1" aria-label="A-">A</button><button data-font="1" aria-label="A+">A</button></div>`;
+ let bar="";
+ if(sel.size){
+  const vs=[...sel], allFav=vs.every(v=>favSet.has(v));
+  bar=`<div class="actionbar"><div class="inner"><span class="count">${vs.length}</span>
+   ${R.st==="live"?`<button data-sel="room">${I.live}${esc(T("rmShowAll"))}</button>`:""}
+   <button data-sel="fav">${allFav?I.starF:I.star}${esc(allFav?T("unfav"):T("fav"))}</button>
+   <button data-sel="copy">${I.copy}${esc(T("copy"))}</button>
+   <button data-sel="share">${I.share}${esc(T("share"))}</button>
+   <button data-sel="clear">${I.x}${esc(T("clear"))}</button></div></div>`;
+ }
+ return topbar(`<button data-go-chapters="${b}">${esc(bookName(b))} ${c}</button>`,{back:true,right}) +
+  `<main class="reader"><h2>${esc(bookName(b))}</h2><span class="chno">${esc(T("chapter"))} ${c}</span>${body}
+   <div class="pager"><button data-step="-1" ${prevOk?"":"disabled"}>${I.left}${esc(T("prev"))}</button><button data-step="1" ${nextOk?"":"disabled"}>${esc(T("next"))}${I.right}</button></div>
+   <button class="gift small" data-go="incil">${I.gift}<span class="t"><b>${esc(T("gTitle"))}</b><span>${esc(T("gShort"))}</span></span><span class="go">${I.right}</span></button>
+  </main>${bar}`;
+}
+
+let searchQ="";
+function renderSearch(){
+ return topbar(esc(T("search")),{right:langPill()}) + `<main class="page">
+  <label class="search-box">${I.search}<span class="vh">${esc(T("search"))}</span><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(T("searchPh"))}" value="${esc(searchQ)}"></label>
+  <div id="results">${searchResults(searchQ)}</div></main>`;
+}
+function parseRef(q){
+ const m=q.trim().match(/^(.+?)\s*(\d+)(?:\s*[:.,]\s*(\d+))?$/);
+ if(!m) return null;
+ const key=norm(m[1]); if(!key) return null;
+ for(const L of [S.lang, S.lang==="az"?"ru":"az"]){
+  for(let b=0;b<BOOKS.length;b++){
+   const nm=norm(bookName(b,L)), nm2=norm(bookName(b,L).replace(/^(От|Деяния)\s*/,""));
+   if(nm.startsWith(key)||nm2.startsWith(key)) return {b,c:+m[2],v:m[3]?+m[3]:null};
+  }
+ }
+ return null;
+}
+function searchResults(q){
+ q=q.trim();
+ if(!q) return `<div class="empty">${I.search}<p>${esc(T("searchHint"))}</p></div>`;
+ const L=S.lang; let html="";
+ const ref=parseRef(q);
+ if(ref && ref.c>=1 && ref.c<=chapterCount(ref.b)){
+  const t = ref.v ? verseText(L,ref.b,ref.c,ref.v) : null;
+  html+=`<button class="result" data-open="${ref.b}" data-c="${ref.c}" ${ref.v?`data-v="${ref.v}"`:""}><div class="ref">${esc(bookName(ref.b))} ${ref.c}${ref.v?":"+ref.v:""} →</div>${t?`<div class="tx">${esc(t)}</div>`:`<div class="tx muted">${esc(T("goTo"))}</div>`}</button>`;
+ }
+ if(q.length<2) return html;
+ const needle=normWord(q), hits=[];
+ const bb=BIBLES[L];
+ if(bb){
+  outer: for(let b=0;b<bb.length;b++){ const book=bb[b]; if(!book) continue;
+   for(let c=0;c<book.length;c++){ const ch=book[c]; if(!ch) continue;
+    for(let v=0;v<ch.length;v++){ if(normWord(ch[v]).includes(needle)){ hits.push([b,c+1,v+1,ch[v]]); if(hits.length>=300) break outer; } } } }
+ } else {
+  for(const k in DEMO[L]){ const t=DEMO[L][k]; if(normWord(t).includes(needle)){ const [b,c,v]=k.split(":").map(Number); hits.push([b,c,v,t]); } }
+  hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+ }
+ const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+ const hl=t=>esc(t).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),m=>`<mark>${m}</mark>`);
+ if(hits.length){
+  html+=`<div class="label" style="margin:14px 0 2px">${hits.length}${hits.length>=300?"+":""} ${esc(T("results"))}</div>`;
+  html+=hits.map(([b,c,v,t])=>`<button class="result" data-open="${b}" data-c="${c}" data-v="${v}"><div class="ref">${esc(bookName(b))} ${c}:${v}</div><div class="tx">${hl(t)}</div></button>`).join("");
+  if(hits.length>=300) html+=`<p class="small">${esc(T("tooMany"))}</p>`;
+ } else if(!ref){
+  html+=`<div class="empty">${I.search}<p>${esc(T("noResults"))}</p></div>`;
+ }
+ if(!bb) html+=noTextNotice();
+ return html;
+}
+
+function renderFavs(){
+ const list=S.favs.filter(f=>f.lang===S.lang);
+ const items = list.length ? list.map(f=>`<article class="fav-item"><div class="tx">${esc(f.text)}</div>
+   <div class="meta"><span class="ref">${esc(bookName(f.b))} ${f.c}:${f.v}</span>
+   <button class="mini" data-fav="open" data-k="${esc(f.k)}">${esc(T("goTo"))}</button>
+   <button class="mini" data-fav="copy" data-k="${esc(f.k)}">${esc(T("copy"))}</button>
+   <button class="mini" data-fav="share" data-k="${esc(f.k)}">${esc(T("share"))}</button>
+   <button class="mini warn" data-fav="del" data-k="${esc(f.k)}">${esc(T("del"))}</button></div></article>`).join("")
+  : `<div class="empty">${I.star}<p>${esc(T("favEmpty"))}</p></div>`;
+ return topbar(esc(T("favs")),{right:langPill()}) + `<main class="page">${items}</main>`;
+}
+
+function renderMore(){
+ const link=(go,ic,t,s)=>`<button class="list-link" data-go="${go}">${ic}<span class="t"><b>${esc(t)}</b><span>${esc(s)}</span></span>${I.chev}</button>`;
+ return topbar(esc(T("more"))) + `<main class="page"><div>
+  ${link("incil",I.gift,T("gTitle"),T("gShort"))}
+  ${link("room",I.live,T("room"),T("roomSub"))}
+  ${link("audio",I.headphones,T("audio"),T("audioSub"))}
+  ${link("prayer",I.pray,T("prayer"),T("prayerSub"))}
+  ${link("history",I.clock,T("history"),T("historySub"))}
+  ${link("settings",I.gear,T("settings"),T("settingsSub"))}
+  ${link("about",I.info,T("about"),"İMANLI BİBLİYA · "+T("version"))}
+ </div></main>`;
+}
+
+function renderHistory(){
+ const items = S.hist.length ? S.hist.map(h=>`<button class="list-link" data-open="${h.b}" data-c="${h.c}">${I.book}<span class="t"><b>${esc(bookName(h.b))} ${h.c}</b><span>${esc(fmtDate(h.t))}</span></span>${I.chev}</button>`).join("")
+  + `<div style="margin-top:18px"><button class="btn danger" data-confirm="clearHist">${esc(T("clearHist"))}</button></div>`
+  : `<div class="empty">${I.clock}<p>${esc(T("histEmpty"))}</p></div>`;
+ return topbar(esc(T("history")),{back:true}) + `<main class="page"><div>${items}</div></main>`;
+}
+
+function renderPrayer(){
+ const L=S.lang;
+ const lordVs=[9,10,11,12,13].map(v=>[v,verseText(L,39,6,v)]).filter(x=>x[1]);
+ const lord = lordVs.length===5
+  ? `<div class="lord">${lordVs.map(([v,t])=>`<sup>${v}</sup>${esc(t)} `).join("")}</div>`
+  : `<p class="muted" style="margin:0">${esc(T("noText"))}</p>`;
+ const ps = S.prayers.length ? S.prayers.map(p=>`<article class="fav-item prayer-item ${p.done?"done":""}"><div class="tx">${esc(p.text).replace(/\n/g,"<br>")}</div>
+   <div class="meta"><span class="ref" style="font-family:var(--f-ui);font-size:12px;color:var(--muted)">${esc(fmtDate(p.t))} ${p.done?`<span class="badge">${esc(T("answered"))}</span>`:""}</span>
+   <button class="mini" data-pr="toggle" data-id="${p.id}">${esc(p.done?T("undo"):T("markAnswered"))}</button>
+   <button class="mini warn" data-confirm="delPrayer" data-id="${p.id}">${esc(T("del"))}</button></div></article>`).join("")
+  : `<p class="muted" style="margin:0">${esc(T("prayerEmpty"))}</p>`;
+ return topbar(esc(T("prayer")),{back:true}) + `<main class="page">
+  <section class="card votd"><div class="label">${esc(T("lord"))}</div><div style="margin:12px 0 10px">${lord}</div>
+   <div class="row-actions"><button class="chip" data-open="39" data-c="6" data-v="9">${I.book}${esc(T("lordRef"))}</button></div></section>
+  <div class="label">${esc(T("myPrayers"))}</div>
+  <label for="prayerText" class="vh">${esc(T("prayerPh"))}</label>
+  <textarea id="prayerText" class="prayer" placeholder="${esc(T("prayerPh"))}">${esc(store.get("imanli.draft",""))}</textarea>
+  <div><button class="btn" data-act="savePrayer">${esc(T("save"))}</button></div>
+  ${ps}</main>`;
+}
+
+function bibleStats(bb){ if(!bb) return null; let ch=0,vs=0; bb.forEach(b=>{ if(!b) return; ch+=b.length; b.forEach(c=>vs+=(c?c.length:0)); }); return {books:bb.length,ch,vs}; }
+function renderSettings(){
+ const src=(L,title,note)=>{ const st=bibleStats(BIBLES[L]);
+  return `<div class="src"><div class="head"><b>${title}</b><span class="status ${st?"ok":"no"}">${esc(st?T("loaded"):T("notLoaded"))}</span></div>
+   ${st?`<div class="small">${st.books} · ${st.ch} ${esc(T("chapters"))} · ${st.vs.toLocaleString()} ${esc(T("verses"))}</div>`:""}
+   <div class="small">${note}</div>
+   <div class="btns"><button class="btn ghost" data-import="${L}">${I.upload}${esc(T("pick"))}</button>${st?`<button class="btn danger" data-confirm="delBible" data-lang-del="${L}">${esc(T("remove"))}</button>`:""}</div></div>`; };
+ return topbar(esc(T("settings")),{back:true}) + `<main class="page">
+  <div class="set-row"><div class="t"><b>${esc(T("lang"))}</b><span>${esc(T("langSub"))}</span></div>${langPill()}</div>
+  <div class="set-row" style="flex-direction:column;align-items:stretch"><div class="t"><b>${esc(T("skin"))}</b><span>${esc(T("skinSub"))}</span></div>
+   <div class="skins" role="group">${[["white","#ffffff","#1d1a14","#93701f"],["dark","#0a0907","#f7f3ea","#d6b25e"],["sepia","#efe2c4","#3a2c1a","#865718"]].map(([k,bg,fg,gd])=>`<button class="skin" data-skin="${k}" aria-pressed="${S.skin===k}"><span class="sw" style="background:${bg}"><i style="background:${gd}"></i><i style="background:${fg}"></i><i style="background:${fg}"></i></span>${esc(T(k==="white"?"skWhite":k==="dark"?"skDark":"skSepia"))}</button>`).join("")}</div></div>
+  <div class="set-row" style="flex-direction:column;align-items:stretch"><div class="t" style="display:flex;justify-content:space-between"><b>${esc(T("font"))}</b><span id="fontVal">${S.font}px</span></div>
+   <label for="fontRange" class="vh">${esc(T("font"))}</label><input id="fontRange" type="range" min="14" max="30" step="1" value="${S.font}">
+   <div class="preview">${esc(T("fontPreview"))}</div></div>
+  <div class="label">${esc(T("sources"))}</div>
+  <p class="small" style="margin:0">${T("srcHelp")}</p>
+  ${src("az","Azərbaycan dili",esc(T("srcAz")))}
+  ${src("ru","Русский язык",T("srcRu"))}
+ </main>`;
+}
+
+function renderAbout(){
+ return topbar(esc(T("about")),{back:true}) + `<main class="page"><div class="card about">
+  <div style="color:var(--gold);width:36px;height:36px">${I.cross}</div>
+  <div class="nm">İMANLI BİBLİYA</div><div class="label" style="color:var(--text)">Bərdə Xidməti Qrup</div>
+  <div style="font-family:var(--f-display);color:var(--gold);font-size:18px">Necati Gasan</div>
+  <i>“Dünyanın səsi susanda, Allahın Kəlamını dinlə…”</i>
+  <div class="small" style="margin-top:10px">${esc(T("version"))}</div></div></main>`;
+}
+
+/* ===================== FREE İNCİL REQUEST ===================== */
+// Requests go to a private Telegram group through a bot. Fill in once the bot exists:
+const TG = { token: "9060020476:AAGMzRmOZY7AajfjjfSmqUNKIG0n7nqk3gM", chat: "-5594519907" };
+const CITIES = ["Bakı","Gəncə","Sumqayıt","Mingəçevir","Naxçıvan","Şirvan","Lənkəran","Şəki","Yevlax","Naftalan","Xankəndi","Şuşa",
+ "Abşeron","Ağcabədi","Ağdam","Ağdaş","Ağstafa","Ağsu","Astara","Babək","Balakən","Beyləqan","Bərdə","Biləsuvar","Cəbrayıl","Cəlilabad","Culfa",
+ "Daşkəsən","Füzuli","Gədəbəy","Goranboy","Göyçay","Göygöl","Hacıqabul","İmişli","İsmayıllı","Kəlbəcər","Kəngərli","Kürdəmir","Laçın","Lerik",
+ "Masallı","Neftçala","Oğuz","Ordubad","Qax","Qazax","Qəbələ","Qobustan","Quba","Qubadlı","Qusar","Saatlı","Sabirabad","Sədərək","Salyan","Samux",
+ "Siyəzən","Şabran","Şahbuz","Şamaxı","Şəmkir","Şərur","Tərtər","Tovuz","Ucar","Xaçmaz","Xızı","Xocalı","Xocavənd","Yardımlı","Zaqatala","Zəngilan","Zərdab"];
+let reqDone = null; // "ok" | "pending" after submit
+const outbox = { get(){ return store.get("imanli.outbox",[]); }, set(v){ store.set("imanli.outbox",v); } };
+
+async function tgSend(text){
+ if(!TG.token || !TG.chat) return false;
+ try{
+  const r = await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`, { method:"POST", body:new URLSearchParams({chat_id:TG.chat, text}) });
+  const j = await r.json().catch(()=>({}));
+  return r.ok && j.ok !== false;
+ }catch(e){ return false; }
+}
+let flushing=false;
+async function flushOutbox(){
+ if(flushing) return; flushing=true;
+ try{
+  let q=outbox.get();
+  while(q.length){ const ok=await tgSend(q[0].text); if(!ok) break; q=outbox.get(); q.shift(); outbox.set(q); }
+ } finally { flushing=false; }
+ return outbox.get().length===0;
+}
+window.addEventListener("online", ()=>flushOutbox());
+
+function renderIncil(){
+ if(reqDone){
+  const ok=reqDone==="ok";
+  return topbar(esc(T("gTitle")),{back:true}) + `<main class="page"><div class="card done">
+   <div class="ic">${ok?I.check:I.clock}</div><h2>${esc(ok?T("dOkT"):T("dPendT"))}</h2><p>${esc(ok?T("dOk"):T("dPend"))}</p>
+   <button class="btn" data-tab="home">${esc(T("dBack"))}</button></div></main>`;
+ }
+ const d=store.get("imanli.reqDraft",{});
+ const v=k=>esc(d[k]||"");
+ const radio=(name,opts,def)=>`<div class="choices" role="radiogroup">${opts.map(([val,lab])=>`<label><input type="radio" name="${name}" value="${val}" ${(d[name]||def)===val?"checked":""}><span>${esc(lab)}</span></label>`).join("")}</div>`;
+ const cityOpts = `<option value="">${esc(T("fCityPick"))}</option>` + CITIES.map(c=>`<option ${d.city===c?"selected":""}>${esc(c)}</option>`).join("") + `<option value="other" ${d.city==="other"?"selected":""}>${esc(T("fCityOther"))}</option>`;
+ return topbar(esc(T("gTitle")),{back:true}) + `<main class="page">
+  <section class="gift" style="box-shadow:none">${I.gift}<span class="t"><b>${esc(T("gTitle"))}</b><span>${esc(T("gIntro"))}</span></span></section>
+  <form class="form" id="reqForm" novalidate>
+   <div class="field"><label class="lb" for="rqName">${esc(T("fName"))} <em>*</em></label><input class="inp" id="rqName" name="name" autocomplete="name" value="${v("name")}"></div>
+   <div class="field"><label class="lb" for="rqPhone">${esc(T("fPhone"))} <em>*</em></label><input class="inp" id="rqPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+994 50 000 00 00" value="${v("phone")}"></div>
+   <div class="field"><label class="lb" for="rqCity">${esc(T("fCity"))} <em>*</em></label><select class="inp" id="rqCity" name="city">${cityOpts}</select>
+    <input class="inp" id="rqCityOther" name="cityOther" placeholder="${esc(T("fCityOther"))}" value="${v("cityOther")}" ${d.city==="other"?"":"hidden"}></div>
+   <div class="field"><label class="lb" for="rqAge">${esc(T("fAge"))} <em>*</em></label><input class="inp" id="rqAge" name="age" type="number" inputmode="numeric" min="5" max="120" style="max-width:140px" value="${v("age")}"></div>
+   <div id="rqMinor" class="form" ${(+d.age>0 && +d.age<18)?"":"hidden"} style="padding:16px;border-radius:14px;border:1px dashed var(--gold-deep);background:var(--gold-soft)">
+    <p class="small" style="margin:0;color:var(--text)">${esc(T("fParent"))}</p>
+    <div class="field"><label class="lb" for="rqPName">${esc(T("fPName"))} <em>*</em></label><input class="inp" id="rqPName" name="pname" value="${v("pname")}"></div>
+    <div class="field"><label class="lb" for="rqPPhone">${esc(T("fPPhone"))} <em>*</em></label><input class="inp" id="rqPPhone" name="pphone" type="tel" inputmode="tel" placeholder="+994 50 000 00 00" value="${v("pphone")}"></div>
+    <label class="consent"><input type="checkbox" id="rqPConsent" name="pconsent"><span style="color:var(--text)">${esc(T("fPConsent"))} <em style="font-style:normal;color:var(--gold)">*</em></span></label>
+   </div>
+   <div class="field"><span class="lb">${esc(T("fHow"))}</span>${radio("how",[["meet",T("hwMeet")],["post",T("hwPost")],["any",T("hwAny")]],"any")}</div>
+   <div class="field"><label class="lb" for="rqNote">${esc(T("fNote"))}</label><textarea class="inp" id="rqNote" name="note" placeholder="${esc(T("fNotePh"))}">${v("note")}</textarea></div>
+   <label class="consent"><input type="checkbox" id="rqConsent" name="consent"><span>${esc(T("fConsent"))} <em style="font-style:normal;color:var(--gold)">*</em></span></label>
+   <p class="err" id="rqErr" hidden></p>
+   <button class="btn" type="submit">${I.send}${esc(T("fSend"))}</button>
+  </form></main>`;
+}
+function readReqForm(f){
+ const fd=new FormData(f), o={}; for(const [k,val] of fd.entries()) o[k]=typeof val==="string"?val.trim():val; return o;
+}
+async function submitReq(f){
+ const o=readReqForm(f), err=$("#rqErr");
+ const bad=[];
+ if(o.name.length<2) bad.push("rqName");
+ if(o.phone.replace(/\D/g,"").length<7) bad.push("rqPhone");
+ if(!o.city || (o.city==="other" && !o.cityOther)) bad.push(o.city==="other"?"rqCityOther":"rqCity");
+ const age=parseInt(o.age,10);
+ if(!(age>=5 && age<=120)) bad.push("rqAge");
+ const minor = age>=5 && age<18;
+ if(minor){ if((o.pname||"").length<2) bad.push("rqPName"); if((o.pphone||"").replace(/\D/g,"").length<7) bad.push("rqPPhone"); if(!o.pconsent) bad.push("rqPConsent"); }
+ if(!o.consent) bad.push("rqConsent");
+ f.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
+ bad.forEach(id=>{ const el=document.getElementById(id); if(el && el.classList.contains("inp")) el.classList.add("bad"); });
+ if(bad.length){ err.textContent=T("fReq"); err.hidden=false; const first=document.getElementById(bad[0]); if(first) first.focus(); return; }
+ const last=store.get("imanli.reqLast",0); if(Date.now()-last<60000){ err.textContent=T("fWait"); err.hidden=false; return; }
+ err.hidden=true;
+ const HW={meet:"Görüşdə",post:"Poçtla",any:"Fərq etmir"};
+ const city=o.city==="other"?o.cityOther:o.city;
+ const now=new Date(), stamp=`${String(now.getDate()).padStart(2,"0")}.${String(now.getMonth()+1).padStart(2,"0")}.${now.getFullYear()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+ const text=`📖 YENİ İNCİL MÜRACİƏTİ\n\n👤 Ad: ${o.name}\n📞 Telefon: ${o.phone}\n📍 Yer: ${city}\n🎂 Yaş: ${age}\n🚚 Çatdırılma: ${HW[o.how]||o.how}`+(minor?`\n\n⚠️ 18 yaşdan kiçikdir — əlaqəni valideynlə saxlayın\n👪 Valideyn: ${o.pname}\n📞 Valideynin telefonu: ${o.pphone}\n✅ Valideyn razılığı qeyd olunub`:"")+(o.note?`\n📝 Qeyd: ${o.note}`:"")+`\n🕐 ${stamp}\n\n— İMANLI BİBLİYA tətbiqi`;
+ const q=outbox.get(); q.push({text,t:Date.now()}); outbox.set(q);
+ store.set("imanli.reqLast",Date.now());
+ const btn=f.querySelector("button[type=submit]"); btn.disabled=true;
+ const allSent=await flushOutbox();
+ store.set("imanli.reqDraft",{});
+ reqDone = allSent ? "ok" : "pending";
+ render(); window.scrollTo(0,0);
+}
+
+/* ===================== AUDIO ===================== */
+// Compressed recordings are hosted on the repo's GitHub Pages site (CORS-enabled); each book is downloaded once and then plays offline.
+const AUDIO_BASE = "https://necatigasanli-cloud.github.io/imanli-bibliya/";
+const audioName = b => `${String(b+1).padStart(2,"0")}_${BOOKS[b][0]}.opus`;
+const hasAudioBook = b => b>=OT_COUNT;
+const nativeAudio = () => { try{ return !!(window.AndroidBridge && AndroidBridge.downloadAudio); }catch(e){ return false; } };
+const AU = { el:new Audio(), book:null, have:{}, prog:{}, blobUrl:null, lastSave:0 };
+AU.el.preload = "metadata";
+const fmtT = s => { s=Math.max(0,Math.floor(s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0"); };
+
+async function audioRefresh(){
+ if(nativeAudio()){ for(let b=OT_COUNT;b<BOOKS.length;b++){ try{ AU.have[b]=!!AndroidBridge.hasAudio(audioName(b)); }catch(e){ AU.have[b]=false; } } }
+ else { const ks=new Set(await DB.keys("audio")); for(let b=OT_COUNT;b<BOOKS.length;b++) AU.have[b]=ks.has(audioName(b)); }
+}
+function audioRerender(){ if(view.name==="audio") render(false); }
+window.onAudioProgress = (name,pct) => { const b=BOOKS.findIndex((_,i)=>audioName(i)===name); if(b<0) return; AU.prog[b]=pct; const el=document.querySelector(`[data-au-prog="${b}"]`); if(el){ el.style.width=pct+"%"; const lb=document.querySelector(`[data-au-pct="${b}"]`); if(lb) lb.textContent=`${T("auLoading")} ${pct}%`; } else audioRerender(); };
+window.onAudioDone = (name,status) => { const b=BOOKS.findIndex((_,i)=>audioName(i)===name); if(b<0) return; delete AU.prog[b];
+ if(status==="ok"){ AU.have[b]=true; toast(T("auDone")); }
+ else toast(status==="notfound"?T("auNotYet"):status==="nostore"?T("auNoStore"):T("auFail"));
+ audioRerender(); };
+
+async function audioDownload(b){
+ if(AU.prog[b]!=null) return;
+ const name=audioName(b);
+ AU.prog[b]=0; audioRerender();
+ if(nativeAudio()){ try{ AndroidBridge.downloadAudio(AUDIO_BASE+name, name); }catch(e){ window.onAudioDone(name,"fail"); } return; }
+ try{
+  const r=await fetch(AUDIO_BASE+name);
+  if(r.status===404){ return window.onAudioDone(name,"notfound"); }
+  if(!r.ok || !r.body) throw 0;
+  const total=+r.headers.get("content-length")||0, reader=r.body.getReader(), parts=[]; let got=0, lastPct=-1;
+  for(;;){ const {done,value}=await reader.read(); if(done) break; parts.push(value); got+=value.length;
+   if(total){ const p=Math.floor(got*100/total); if(p!==lastPct){ lastPct=p; window.onAudioProgress(name,p); } } }
+  const stored = await DB.put(name,new Blob(parts,{type:"audio/ogg"}),"audio");
+  window.onAudioDone(name, stored ? "ok" : "nostore");
+ }catch(e){ window.onAudioDone(name,"fail"); }
+}
+async function audioDelete(b){
+ const name=audioName(b);
+ if(AU.book===b) audioStop();
+ if(nativeAudio()){ try{ AndroidBridge.deleteAudio(name); }catch(e){} } else await DB.del(name,"audio");
+ AU.have[b]=false; delete S.audioPos[b]; save(); render(false);
+}
+async function audioSrc(b){
+ const name=audioName(b);
+ if(nativeAudio()) return "https://appassets.androidplatform.net/audio/"+name;
+ const blob=await DB.get(name,"audio"); if(!blob) return null;
+ if(AU.blobUrl) URL.revokeObjectURL(AU.blobUrl);
+ AU.blobUrl=URL.createObjectURL(blob); return AU.blobUrl;
+}
+async function audioPlay(b, stream){
+ if(!AU.have[b] && !stream){ toast(T("auNeed")); if(view.name!=="audio") go({name:"audio"}); return; }
+ if(AU.book!==b || (stream && AU.streaming!==true)){
+  const src = AU.have[b] ? await audioSrc(b) : AUDIO_BASE+audioName(b);
+  if(!src){ AU.have[b]=false; toast(T("auNeed")); return; }
+  AU.streaming = !AU.have[b];
+  AU.book=b; AU.el.src=src; AU.el.playbackRate=S.audioRate;
+  const pos=S.audioPos[b]||0;
+  if(pos){ AU.el.addEventListener("loadedmetadata",()=>{ try{ AU.el.currentTime=pos; }catch(e){} },{once:true}); }
+ }
+ AU.el.playbackRate=S.audioRate;
+ try{ await AU.el.play(); }catch(e){}
+ mediaSession(); renderPlayer(); audioRerender();
+}
+function audioToggle(){ if(AU.book==null) return; AU.el.paused ? audioPlay(AU.book, AU.streaming) : AU.el.pause(); }
+function audioStop(){ if(AU.book!=null){ S.audioPos[AU.book]=AU.el.currentTime||0; save(); } AU.el.pause(); AU.el.removeAttribute("src"); AU.el.load(); AU.book=null; renderPlayer(); audioRerender(); }
+function audioSeekBy(sec){ if(AU.book==null) return; try{ AU.el.currentTime=Math.max(0,Math.min((AU.el.duration||1e9)-1,AU.el.currentTime+sec)); }catch(e){} }
+const RATES=[0.75,1,1.25,1.5];
+function audioCycleRate(){ const i=RATES.indexOf(S.audioRate); S.audioRate=RATES[(i+1)%RATES.length]; AU.el.playbackRate=S.audioRate; save(); renderPlayer(); }
+function mediaSession(){
+ if(!("mediaSession" in navigator) || AU.book==null) return;
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({title:bookName(AU.book), artist:"İMANLI BİBLİYA", album:T("audio")});
+  navigator.mediaSession.setActionHandler("play",()=>audioPlay(AU.book));
+  navigator.mediaSession.setActionHandler("pause",()=>AU.el.pause());
+  navigator.mediaSession.setActionHandler("seekbackward",()=>audioSeekBy(-15));
+  navigator.mediaSession.setActionHandler("seekforward",()=>audioSeekBy(15));
+ }catch(e){}
+}
+function renderPlayer(){
+ const el=$("#player");
+ if(AU.book==null){ el.hidden=true; el.innerHTML=""; document.body.classList.remove("has-player"); return; }
+ const b=AU.book, playing=!AU.el.paused;
+ el.hidden=false; document.body.classList.add("has-player");
+ el.innerHTML=`<div class="in"><div class="top">
+   <div class="ttl"><b>${esc(bookName(b))}</b><span>${esc(AU.streaming?T("auOnline"):T("audio")).toUpperCase()}</span></div>
+   <button class="pbtn" data-pl="rew" aria-label="-15">${I.rew}</button>
+   <button class="pbtn main" data-pl="toggle" aria-label="${esc(playing?T("auPause"):T("auPlay"))}">${playing?I.pause:I.play}</button>
+   <button class="pbtn" data-pl="fwd" aria-label="+15">${I.fwd}</button>
+   <button class="speed" data-pl="rate">${S.audioRate}×</button>
+   <button class="pbtn" data-pl="close" aria-label="${esc(T("auClose"))}">${I.x}</button></div>
+  <div class="seek"><span id="auCur">${fmtT(AU.el.currentTime)}</span><label for="auSeek" class="vh">seek</label><input id="auSeek" type="range" min="0" max="${Math.floor(AU.el.duration||0)||1}" step="1" value="${Math.floor(AU.el.currentTime||0)}"><span id="auDur">${fmtT(AU.el.duration)}</span></div></div>`;
+}
+let seeking=false;
+AU.el.addEventListener("timeupdate",()=>{
+ if(AU.book==null) return;
+ const c=$("#auCur"), s=$("#auSeek");
+ if(c) c.textContent=fmtT(AU.el.currentTime);
+ if(s && !seeking) s.value=Math.floor(AU.el.currentTime);
+ const now=Date.now(); if(now-AU.lastSave>5000){ AU.lastSave=now; S.audioPos[AU.book]=AU.el.currentTime; save(); }
+});
+AU.el.addEventListener("loadedmetadata",()=>{ const s=$("#auSeek"), d=$("#auDur"); if(s) s.max=Math.floor(AU.el.duration)||1; if(d) d.textContent=fmtT(AU.el.duration); });
+["play","pause"].forEach(ev=>AU.el.addEventListener(ev,()=>{ if(AU.book!=null){ S.audioPos[AU.book]=AU.el.currentTime; save(); } renderPlayer(); audioRerender(); }));
+AU.el.addEventListener("ended",()=>{ if(AU.book!=null){ S.audioPos[AU.book]=0; save(); } renderPlayer(); audioRerender(); });
+AU.el.addEventListener("error",()=>{ if(AU.book!=null && AU.el.getAttribute("src")) toast(T("auFail")); });
+
+function renderAudio(){
+ let rows="";
+ for(let b=OT_COUNT;b<BOOKS.length;b++){
+  const p=AU.prog[b], have=AU.have[b], isCur=AU.book===b, playing=isCur&&!AU.el.paused;
+  let status, acts;
+  if(p!=null){ status=`<span data-au-pct="${b}">${esc(T("auLoading"))} ${p}%</span><div class="pbar"><i data-au-prog="${b}" style="width:${p}%"></i></div>`; acts=""; }
+  else if(have){ const pos=S.audioPos[b]; status=`<span class="ok">${esc(T("auReady"))}${pos?" · "+fmtT(pos):""}</span>`;
+   acts=`<button class="mini gold" data-au-play="${b}">${esc(playing?T("auPause"):T("auPlay"))}</button><button class="mini warn" data-confirm="delAudio" data-id="${b}">${esc(T("del"))}</button>`; }
+  else { status=`<span>${esc(T("auNone"))}</span>`; acts=`<button class="mini" data-au-stream="${b}">${esc(playing?T("auPause"):T("auOnline"))}</button><button class="mini gold" data-au-dl="${b}">${esc(T("auDl"))}</button>`; }
+  rows+=`<div class="au-row ${isCur?"playing":""}"><div class="t"><b>${esc(bookName(b))}</b>${status}</div><div class="acts">${acts}</div></div>`;
+ }
+ return topbar(esc(T("audio")),{back:true}) + `<main class="page">
+  <div class="notice">${I.headphones}<div>${esc(T("auInfo"))}${nativeAudio()?"":`<br><span class="muted">${esc(T("auWeb"))}</span>`}</div></div>
+  <div class="label">${esc(T("nt"))}</div><div>${rows}</div></main>`;
+}
+
+/* ===================== LIVE STUDY ROOM ===================== */
+// Voice goes phone-to-phone (WebRTC, full mesh). The room code and verse sync use the free PeerJS
+// signalling server; the host phone keeps the participant list and relays "open this passage" messages.
+const PEERJS_URL = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+const ROOM_PREFIX = "imanli-bibliya-otaq-";
+const ROOM_MAX = 5;
+const ICE = [
+ {urls:"stun:stun.l.google.com:19302"},
+ {urls:"stun:stun1.l.google.com:19302"},
+ {urls:"turn:openrelay.metered.ca:80", username:"openrelayproject", credential:"openrelayproject"},
+ {urls:"turn:openrelay.metered.ca:443", username:"openrelayproject", credential:"openrelayproject"},
+ {urls:"turn:openrelay.metered.ca:443?transport=tcp", username:"openrelayproject", credential:"openrelayproject"}
+];
+const R = { st:"idle", host:false, code:"", codeDraft:"", myId:null, hostId:null, peer:null, stream:null, muted:false,
+ conns:{}, calls:{}, people:{}, hl:null, err:"", applying:false, joinTimer:null };
+
+let peerLib=null;
+function loadPeerJS(){
+ if(window.Peer) return Promise.resolve();
+ if(peerLib) return peerLib;
+ peerLib = new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=PEERJS_URL; s.onload=()=>res(); s.onerror=()=>{ peerLib=null; s.remove(); rej(); }; document.head.appendChild(s); });
+ return peerLib;
+}
+const roomMyName = () => (S.roomName||"").trim().slice(0,30);
+const hlRef = g => `${bookName(g.b)} ${g.c}${g.vs.length?":"+(g.vs.length>1?g.vs[0]+"-"+g.vs[g.vs.length-1]:g.vs[0]):""}`;
+const clip = s => String(s||"").trim().slice(0,30) || "?";
+
+function roomUI(){
+ renderRoomBar();
+ if(["room","reader","home"].includes(view.name)) render(false);
+}
+function renderRoomBar(){
+ const el=$("#roombar");
+ if(R.st==="idle"){ el.hidden=true; el.innerHTML=""; document.body.classList.remove("has-room"); return; }
+ document.body.classList.add("has-room"); el.hidden=false;
+ const n=Object.keys(R.people).length;
+ const sub = R.st==="live" ? (R.hl ? hlRef(R.hl) : T("rmNothing")) : T("rmConnecting");
+ el.innerHTML=`<div class="in"><button class="rb-t" data-go="room"><span class="live-dot"></span><span style="min-width:0"><b>${esc(T("rmLive"))}${R.code?" · "+esc(R.code):""}${n?" · "+n+" "+esc(T("rmPersons")):""}</b><span>${esc(sub)}</span></span></button>
+  <button class="rbtn ${R.muted?"off":""}" data-rm="mute" aria-label="${esc(R.muted?T("rmUnmute"):T("rmMute"))}">${R.muted?I.micOff:I.mic}</button>
+  <button class="rbtn end" data-rm="leave" aria-label="${esc(T("rmLeave"))}">${I.phoneOff}</button></div>`;
+}
+
+function renderRoom(){
+ let body="";
+ if(R.st==="idle"){
+  body=`<div class="notice">${I.live}<div>${esc(T("rmIntro"))}</div></div>
+   ${R.err?`<p class="err-box">${esc(R.err)}</p>`:""}
+   <div class="field"><label class="lb" for="rmName">${esc(T("rmName"))}</label><input class="inp" id="rmName" maxlength="30" autocomplete="name" placeholder="${esc(T("rmNamePh"))}" value="${esc(S.roomName||"")}"></div>
+   <button class="btn" data-rm="create">${I.live}${esc(T("rmCreate"))}</button>
+   <div class="room-or">${esc(T("rmOr"))}</div>
+   <div class="field"><label class="lb" for="rmCode">${esc(T("rmCode"))}</label><input class="inp code-inp" id="rmCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${esc(T("rmCodePh"))}" value="${esc(R.codeDraft)}"></div>
+   <button class="btn ghost" data-rm="join">${esc(T("rmJoin"))}</button>`;
+ } else if(R.st==="connecting"){
+  body=`<div class="card" style="text-align:center"><div class="spin"></div><p style="margin:0 0 14px">${esc(T("rmConnecting"))}</p><button class="btn ghost" data-rm="leave">${esc(T("rmCancel"))}</button></div>`;
+ } else {
+  const ids=Object.keys(R.people).sort((a,b)=>(R.people[b].host?1:0)-(R.people[a].host?1:0));
+  const people=ids.map(id=>{ const p=R.people[id], nm=clip(p.name);
+   return `<div class="person"><span class="av">${esc(nm.charAt(0).toUpperCase())}</span><span class="nm">${esc(nm)} ${id===R.myId?`<small>${esc(T("rmYou"))}</small>`:""}${p.host?`<span class="badge-gold">${esc(T("rmHost"))}</span>`:""}</span>${p.muted?I.micOff.replace("<svg",'<svg class="off"'):I.mic}</div>`; }).join("");
+  const hl = R.hl ? `<div class="big" style="font-family:var(--f-display);font-size:22px">${esc(bookName(R.hl.b))} ${R.hl.c}${R.hl.vs.length?":"+(R.hl.vs.length>1?R.hl.vs[0]+"-"+R.hl.vs[R.hl.vs.length-1]:R.hl.vs[0]):""}</div>
+    <div class="row-actions"><button class="chip" data-rm="open">${I.book}${esc(T("rmOpen"))}</button></div>`
+   : `<p class="muted" style="margin:6px 0 0">${esc(T("rmNothing"))}</p>`;
+  body=`<section class="card votd" style="text-align:center"><div class="label">${esc(T("rmCode"))}</div><div class="room-code">${esc(R.code)}</div>
+    <div class="row-actions" style="justify-content:center"><button class="chip" data-rm="share">${I.share}${esc(T("rmShareCode"))}</button></div></section>
+   <section class="card"><div class="label">${esc(T("rmNow"))}</div>${hl}</section>
+   <section class="card"><div class="label">${esc(T("rmPeople"))} · ${ids.length}/${ROOM_MAX}</div><div class="people">${people}</div></section>
+   <p class="small muted" style="margin:0">${esc(R.host?T("rmTipHost"):T("rmTipGuest"))}</p>
+   <div class="room-acts"><button class="btn ghost" data-rm="mute">${R.muted?I.micOff:I.mic}${esc(R.muted?T("rmUnmute"):T("rmMute"))}</button>
+    <button class="btn danger" data-rm="leave">${I.phoneOff}${esc(R.host?T("rmEnd"):T("rmLeave"))}</button></div>`;
+ }
+ return topbar(esc(T("room")),{back:true}) + `<main class="page">${body}</main>`;
+}
+
+async function roomPrepare(){
+ if(!roomMyName()){ R.err=T("rmNeedName"); render(false); const n=$("#rmName"); if(n) n.focus(); return false; }
+ R.st="connecting"; R.err=""; roomUI();
+ try{ await loadPeerJS(); }catch(e){ roomFail(T("rmNoNet")); return false; }
+ if(R.st!=="connecting") return false;
+ try{ R.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
+ catch(e){ roomFail(T("rmNoMic")); return false; }
+ if(R.st!=="connecting"){ R.stream.getTracks().forEach(t=>t.stop()); R.stream=null; return false; }
+ R.stream.getAudioTracks().forEach(t=>t.enabled=!R.muted);
+ return true;
+}
+
+async function roomCreate(){
+ if(R.st!=="idle") return;
+ if(!(await roomPrepare())) return;
+ R.host=true;
+ const attempt = n => {
+  const code=String(1000+Math.floor(Math.random()*9000));
+  const p=new Peer(ROOM_PREFIX+code,{config:{iceServers:ICE}});
+  R.peer=p;
+  p.on("open", id=>{ if(R.peer!==p) return; R.code=code; R.myId=id; R.hostId=id; R.people={[id]:{name:roomMyName(),muted:R.muted,host:true}}; R.st="live"; roomUI(); toast(T("rmCreated")); });
+  p.on("error", err=>{
+   if(R.peer!==p) return;
+   if(err && err.type==="unavailable-id" && n<6){ p.destroy(); return attempt(n+1); }
+   if(R.st==="connecting") roomFail(T("rmNoNet"));
+  });
+  wirePeer(p);
+ };
+ attempt(0);
+}
+
+async function roomJoin(){
+ if(R.st!=="idle") return;
+ const code=(R.codeDraft||"").replace(/\D/g,"");
+ if(code.length!==4){ R.err=T("rmBadCode"); render(false); return; }
+ if(!(await roomPrepare())) return;
+ R.host=false; R.code=code;
+ const p=new Peer({config:{iceServers:ICE}});
+ R.peer=p;
+ p.on("open", id=>{
+  if(R.peer!==p) return;
+  R.myId=id; R.hostId=ROOM_PREFIX+code;
+  setupConn(p.connect(R.hostId,{reliable:true}));
+  clearTimeout(R.joinTimer); R.joinTimer=setTimeout(()=>{ if(R.st==="connecting" && R.peer===p) roomFail(T("rmNotFound")); },20000);
+ });
+ p.on("error", err=>{
+  if(R.peer!==p) return;
+  if(R.st==="connecting") roomFail(err && err.type==="peer-unavailable" ? T("rmNotFound") : T("rmNoNet"));
+ });
+ wirePeer(p);
+}
+
+function wirePeer(p){
+ p.on("connection", conn=>{
+  if(R.peer!==p) return;
+  if(!R.host){ conn.close(); return; }
+  if(Object.keys(R.people).length>=ROOM_MAX){ conn.on("open",()=>{ conn.send({t:"full"}); setTimeout(()=>conn.close(),500); }); return; }
+  setupConn(conn);
+ });
+ p.on("call", call=>{
+  if(R.peer!==p || !R.stream){ try{ call.close(); }catch(e){} return; }
+  call.answer(R.stream); wireCall(call);
+ });
+ p.on("disconnected", ()=>{ if(R.peer===p && R.st!=="idle"){ try{ p.reconnect(); }catch(e){} } });
+}
+
+function setupConn(conn){
+ conn.on("open", ()=>{
+  R.conns[conn.peer]=conn;
+  if(!R.host) conn.send({t:"hello", name:roomMyName(), muted:R.muted});
+ });
+ conn.on("data", d=>{ try{ roomData(conn,d); }catch(e){} });
+ const gone=()=>{ if(R.conns[conn.peer]===conn) roomConnClosed(conn.peer); };
+ conn.on("close", gone); conn.on("error", gone);
+}
+
+function sendConn(c,msg){
+ if(!c) return;
+ if(c.open){ try{ c.send(msg); }catch(e){} }
+ else c.on("open",()=>{ try{ c.send(msg); }catch(e){} });
+}
+function sendTo(id,msg){ sendConn(R.conns[id],msg); }
+function broadcast(msg, except){ for(const id in R.conns) if(id!==except) sendTo(id,msg); }
+function rosterPush(ev){ broadcast({t:"roster", people:R.people, ev}); }
+
+function roomData(conn,d){
+ if(!d || typeof d!=="object") return;
+ const from=conn.peer;
+ if(!R.conns[from]) R.conns[from]=conn;
+ if(R.host){
+  if(d.t==="hello"){
+   R.people[from]={name:clip(d.name), muted:!!d.muted, host:false};
+   sendTo(from,{t:"welcome", people:R.people, hl:R.hl, hostId:R.myId});
+   rosterPush({type:"join", name:R.people[from].name}); toast(`${R.people[from].name} ${T("rmJoined")}`); roomUI();
+  } else if(!R.people[from]) return;
+  else if(d.t==="go"){ const g=cleanGo(d); if(!g) return; g.from=R.people[from].name; broadcast({t:"go",...g}, from); roomApplyGo(g); }
+  else if(d.t==="mute"){ R.people[from].muted=!!d.muted; rosterPush(null); roomUI(); }
+  return;
+ }
+ if(from!==R.hostId) return;
+ if(d.t==="welcome"){
+  clearTimeout(R.joinTimer);
+  R.people=d.people||{}; R.st="live";
+  for(const id in R.people) if(id!==R.myId) callPeer(id);
+  roomUI(); toast(`${T("rmLive")} · ${R.code}`);
+  const g=cleanGo(d.hl||{}); if(g) roomApplyGo(g, true);
+ } else if(d.t==="roster"){
+  R.people=d.people||{};
+  for(const id in R.calls) if(!R.people[id]) dropCall(id);
+  if(d.ev && d.ev.name) toast(`${clip(d.ev.name)} ${T(d.ev.type==="join"?"rmJoined":"rmLeft")}`);
+  roomUI();
+ } else if(d.t==="go"){ const g=cleanGo(d); if(g){ g.from=clip(d.from); roomApplyGo(g); } }
+ else if(d.t==="full"){ roomFail(T("rmFull")); }
+ else if(d.t==="end"){ roomLeave(true); toast(T("rmEnded")); }
+}
+
+function cleanGo(d){
+ const b=+d.b, c=+d.c;
+ if(!Number.isInteger(b) || b<0 || b>=BOOKS.length || !Number.isInteger(c) || c<1 || c>200) return null;
+ const vs=(Array.isArray(d.vs)?d.vs:[]).map(Number).filter(v=>Number.isInteger(v)&&v>0&&v<200).slice(0,60).sort((x,y)=>x-y);
+ return {b,c,vs};
+}
+
+function roomApplyGo(g, silent){
+ R.hl={b:g.b,c:g.c,vs:g.vs};
+ R.applying=true;
+ try{ openChapter(g.b,g.c,g.vs[0]||null); } finally { R.applying=false; }
+ renderRoomBar();
+ if(!silent && g.from) toast(`${g.from}: ${bookName(g.b)} ${g.c}${g.vs.length?":"+(g.vs.length>1?g.vs[0]+"-"+g.vs[g.vs.length-1]:g.vs[0]):""}`);
+}
+
+function roomShare(b,c,vs){
+ if(R.st!=="live") return;
+ const g={b,c,vs:[...vs].sort((x,y)=>x-y)};
+ R.hl=g;
+ if(R.host) broadcast({t:"go",...g,from:roomMyName()});
+ else sendTo(R.hostId,{t:"go",...g});
+ renderRoomBar();
+}
+function roomOnNavigate(b,c){
+ if(R.st!=="live" || R.applying) return;
+ if(R.host) roomShare(b,c,[]);
+}
+
+function callPeer(id){
+ if(!R.peer || !R.stream || R.calls[id]) return;
+ try{ const call=R.peer.call(id,R.stream); if(call) wireCall(call); }catch(e){}
+}
+function wireCall(call){
+ const id=call.peer;
+ if(R.calls[id] && R.calls[id]!==call){ try{ R.calls[id].close(); }catch(e){} }
+ R.calls[id]=call;
+ call.on("stream", s=>{
+  let a=document.querySelector(`#roomAudio audio[data-peer="${CSS.escape(id)}"]`);
+  if(!a){ a=document.createElement("audio"); a.dataset.peer=id; a.autoplay=true; a.setAttribute("playsinline",""); $("#roomAudio").appendChild(a); }
+  a.srcObject=s; const pp=a.play(); if(pp && pp.catch) pp.catch(()=>{});
+ });
+ const end=()=>{ if(R.calls[id]===call) dropCall(id); };
+ call.on("close", end); call.on("error", end);
+}
+function dropCall(id){
+ const c=R.calls[id]; delete R.calls[id];
+ if(c){ try{ c.close(); }catch(e){} }
+ const a=document.querySelector(`#roomAudio audio[data-peer="${CSS.escape(id)}"]`); if(a){ a.srcObject=null; a.remove(); }
+}
+
+function roomConnClosed(id){
+ if(!R.conns[id]) return;
+ delete R.conns[id];
+ if(R.host){
+  const p=R.people[id]; delete R.people[id]; dropCall(id);
+  if(p){ rosterPush({type:"leave", name:p.name}); toast(`${p.name} ${T("rmLeft")}`); }
+  roomUI();
+ } else if(id===R.hostId && R.st!=="idle"){
+  const wasLive=R.st==="live";
+  roomLeave(true); toast(wasLive?T("rmEnded"):T("rmNotFound"));
+ }
+}
+
+function roomMute(){
+ R.muted=!R.muted;
+ if(R.stream) R.stream.getAudioTracks().forEach(t=>t.enabled=!R.muted);
+ if(R.st==="live"){
+  if(R.people[R.myId]) R.people[R.myId].muted=R.muted;
+  if(R.host) rosterPush(null); else sendTo(R.hostId,{t:"mute",muted:R.muted});
+ }
+ roomUI();
+}
+
+function roomFail(msg){ roomLeave(true); R.err=msg; if(view.name!=="room") toast(msg); render(false); }
+
+function roomLeave(silent){
+ const p=R.peer, st=R.stream, wasHost=R.host;
+ if(wasHost && R.st==="live") broadcast({t:"end"});
+ clearTimeout(R.joinTimer);
+ for(const id in R.calls) dropCall(id);
+ const conns=Object.values(R.conns);
+ Object.assign(R,{st:"idle",host:false,code:"",myId:null,hostId:null,peer:null,stream:null,conns:{},calls:{},people:{},hl:null,err:""});
+ if(st) st.getTracks().forEach(t=>t.stop());
+ document.querySelectorAll("#roomAudio audio").forEach(a=>{ a.srcObject=null; a.remove(); });
+ setTimeout(()=>{ conns.forEach(c=>{ try{ c.close(); }catch(e){} }); try{ p && p.destroy(); }catch(e){} }, wasHost?600:50);
+ roomUI();
+}
+window.roomActive = () => R.st!=="idle";
+window.addEventListener("pagehide", ()=>{ if(R.st!=="idle") roomLeave(true); });
+
+function render(scrollKeep=true){
+ document.documentElement.style.setProperty("--read", S.font+"px");
+ document.documentElement.lang = S.lang==="ru"?"ru":"az";
+ applySkin();
+ const fn={home:renderHome,books:renderBooks,chapters:renderChapters,reader:renderReader,search:renderSearch,favs:renderFavs,more:renderMore,history:renderHistory,prayer:renderPrayer,settings:renderSettings,about:renderAbout,audio:renderAudio,incil:renderIncil,room:renderRoom}[view.name]||renderHome;
+ const y=window.scrollY;
+ $("#app").innerHTML = fn();
+ renderTabbar();
+ if(!scrollKeep) window.scrollTo(0,y);
+ if(view.name==="reader" && view.v){ const el=document.getElementById("v"+view.v); if(el){ requestAnimationFrame(()=>{ el.scrollIntoView({block:"center"}); el.classList.add("flash"); }); } view.v=null; }
+}
+
+function applySkin(){
+ const r=document.documentElement;
+ if(S.skin==="dark") r.removeAttribute("data-skin"); else r.dataset.skin=S.skin;
+ const bg={white:"#ffffff",dark:"#0a0907",sepia:"#efe2c4"}[S.skin]||"#ffffff";
+ try{ if(window.AndroidBridge && AndroidBridge.setBars) AndroidBridge.setBars(bg, S.skin!=="dark"); }catch(e){}
+}
+/* ===================== ACTIONS ===================== */
+function favKey(L,b,c,v){ return `${L}:${b}:${c}:${v}`; }
+function toggleFav(L,b,c,v,forceOn){
+ const k=favKey(L,b,c,v), i=S.favs.findIndex(f=>f.k===k);
+ if(i>=0 && forceOn!==true){ S.favs.splice(i,1); save(); return false; }
+ if(i<0){ const t=verseText(L,b,c,v); if(!t) return false; S.favs.unshift({k,lang:L,b,c,v,text:t,t:Date.now()}); save(); }
+ return true;
+}
+const confirmArm = {};
+function armed(key, btn){
+ if(confirmArm[key]) { delete confirmArm[key]; return true; }
+ confirmArm[key]=true; const old=btn.textContent; btn.textContent=T("confirm");
+ setTimeout(()=>{ delete confirmArm[key]; if(btn.isConnected) btn.textContent=old; },3000);
+ return false;
+}
+
+function parseBibleJSON(txt){
+ let d=JSON.parse(txt.replace(/^\uFEFF/,""));
+ if(d && !Array.isArray(d)){ d = d.books || d.Books || d.bible || null; }
+ if(!Array.isArray(d) || d.length!==66) return null;
+ const out=d.map(bk=>{
+  let chs = Array.isArray(bk) ? bk : (bk.chapters || bk.Chapters || null);
+  if(!Array.isArray(chs)) return null;
+  return chs.map(ch=>{
+   const arr = Array.isArray(ch) ? ch : (ch.verses || ch.Verses || []);
+   return arr.map(v=> typeof v==="string" ? v.trim() : String(v.text ?? v.Text ?? "").trim());
+  });
+ });
+ if(out.some(b=>!b||!b.length)) return null;
+ return out;
+}
+let importLang=null;
+$("#filepick").addEventListener("change", async e=>{
+ const f=e.target.files && e.target.files[0]; e.target.value=""; if(!f||!importLang) return;
+ toast(T("importing"));
+ try{
+  const txt=await f.text(); const bb=parseBibleJSON(txt);
+  if(!bb){ toast(T("importBad")); return; }
+  BIBLES[importLang]=bb; await DB.put(importLang,bb);
+  toast(T("importOk")); render(false);
+ }catch(err){ toast(T("importBad")); }
+});
+
+document.addEventListener("click", async e=>{
+ const t=e.target.closest("button,[data-v]"); if(!t) return;
+ const d=t.dataset;
+ if(d.tab){ return tab(d.tab); }
+ if(d.act==="back"){ return back(); }
+ if(d.act==="settings"){ return go({name:"settings"}); }
+ if(d.rm){
+  if(d.rm==="create") return roomCreate();
+  if(d.rm==="join") return roomJoin();
+  if(d.rm==="mute") return roomMute();
+  if(d.rm==="leave") return roomLeave();
+  if(d.rm==="share") return shareText(T("rmShareMsg")+R.code);
+  if(d.rm==="open" && R.hl){ R.applying=true; try{ openChapter(R.hl.b,R.hl.c,R.hl.vs[0]||null); } finally { R.applying=false; } return; }
+ }
+ if(d.lang){ S.lang=d.lang; save(); sel=new Set(); return render(false); }
+ if(d.go){ if(d.go==="incil") reqDone=null; return go({name:d.go}); }
+ if(d.goChapters!=null){ return go({name:"chapters",b:+d.goChapters}); }
+ if(d.auPlay!=null){ const b=+d.auPlay; if(AU.book===b && !AU.el.paused){ AU.el.pause(); return; } return audioPlay(b); }
+ if(d.auDl!=null){ return audioDownload(+d.auDl); }
+ if(d.auStream!=null){ const b=+d.auStream; if(AU.book===b && !AU.el.paused){ AU.el.pause(); return; } return audioPlay(b,true); }
+ if(d.pl){ if(d.pl==="toggle") return audioToggle(); if(d.pl==="rew") return audioSeekBy(-15); if(d.pl==="fwd") return audioSeekBy(15); if(d.pl==="rate") return audioCycleRate(); if(d.pl==="close") return audioStop(); }
+ if(d.skin){ S.skin=d.skin; save(); return render(false); }
+ if(d.testament){ S.testament=d.testament; save(); return render(false); }
+ if(d.book!=null){ return go({name:"chapters",b:+d.book}); }
+ if(d.open!=null){ return openChapter(+d.open, +(d.c||1), d.v?+d.v:null); }
+ if(d.step){
+  let {b,c}=view; c+=+d.step;
+  if(c<1){ if(b===0) return; b--; c=chapterCount(b); }
+  else if(c>chapterCount(b)){ if(b===BOOKS.length-1) return; b++; c=1; }
+  return openChapter(b,c);
+ }
+ if(d.font){ S.font=Math.max(14,Math.min(30,S.font+ +d.font)); save(); document.documentElement.style.setProperty("--read",S.font+"px"); return; }
+ if(t.classList.contains("v") && d.v){ const v=+d.v; sel.has(v)?sel.delete(v):sel.add(v); return render(false); }
+ if(d.sel){
+  const {b,c}=view, L=S.lang, vs=[...sel].sort((a,b)=>a-b);
+  if(d.sel==="clear"){ sel=new Set(); return render(false); }
+  if(d.sel==="room"){ roomShare(b,c,vs); toast(T("rmShared")); sel=new Set(); return render(false); }
+  if(d.sel==="copy"){ const ok=await copyText(formatShare(L,b,c,vs)); toast(ok?T("copied"):T("copyFail")); sel=new Set(); return render(false); }
+  if(d.sel==="share"){ await shareText(formatShare(L,b,c,vs)); sel=new Set(); return render(false); }
+  if(d.sel==="fav"){ const allFav=vs.every(v=>S.favs.some(f=>f.k===favKey(L,b,c,v)));
+   if(allFav){ vs.forEach(v=>toggleFav(L,b,c,v)); toast(T("removed")); } else { vs.forEach(v=>toggleFav(L,b,c,v,true)); toast(T("added")); }
+   sel=new Set(); return render(false); }
+ }
+ if(d.votd){
+  const b=+d.b,c=+d.c,v=+d.v,L=S.lang;
+  if(d.votd==="read") return openChapter(b,c,v);
+  if(d.votd==="fav"){ const on=toggleFav(L,b,c,v); toast(on?T("added"):T("removed")); return render(false); }
+  if(d.votd==="copy"){ const ok=await copyText(formatShare(L,b,c,[v])); return toast(ok?T("copied"):T("copyFail")); }
+  if(d.votd==="share"){ return shareText(formatShare(L,b,c,[v])); }
+ }
+ if(d.fav){
+  const f=S.favs.find(x=>x.k===d.k); if(!f) return;
+  const txt=`“${f.text}”\n— ${bookName(f.b,f.lang)} ${f.c}:${f.v}\n\nİMANLI BİBLİYA`;
+  if(d.fav==="open") return openChapter(f.b,f.c,f.v);
+  if(d.fav==="copy"){ const ok=await copyText(txt); return toast(ok?T("copied"):T("copyFail")); }
+  if(d.fav==="share") return shareText(txt);
+  if(d.fav==="del"){ S.favs=S.favs.filter(x=>x.k!==d.k); save(); toast(T("removed")); return render(false); }
+ }
+ if(d.import){ importLang=d.import; return $("#filepick").click(); }
+ if(d.confirm){
+  const key=d.confirm+(d.id||d.langDel||"");
+  if(!armed(key,t)) return;
+  if(d.confirm==="clearHist"){ S.hist=[]; save(); return render(false); }
+  if(d.confirm==="delPrayer"){ S.prayers=S.prayers.filter(p=>String(p.id)!==d.id); save(); return render(false); }
+  if(d.confirm==="delAudio"){ return audioDelete(+d.id); }
+  if(d.confirm==="delBible"){ const L=d.langDel; BIBLES[L]=null; await DB.del(L); return render(false); }
+ }
+ if(d.act==="savePrayer"){
+  const ta=$("#prayerText"), txt=ta.value.trim(); if(!txt){ ta.focus(); return; }
+  S.prayers.unshift({id:Date.now(),text:txt,t:Date.now(),done:false}); save(); store.set("imanli.draft",""); toast(T("saved")); return render(false);
+ }
+ if(d.pr==="toggle"){ const p=S.prayers.find(x=>String(x.id)===d.id); if(p){ p.done=!p.done; save(); render(false); } }
+});
+
+document.addEventListener("keydown", e=>{
+ if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("v")){ e.preventDefault(); e.target.click(); }
+ if(e.key==="Escape") back();
+});
+document.addEventListener("submit", e=>{ if(e.target.id==="reqForm"){ e.preventDefault(); submitReq(e.target); } });
+document.addEventListener("change", e=>{
+ if(e.target.id==="rqCity"){ const o=$("#rqCityOther"); if(o){ o.hidden=e.target.value!=="other"; if(!o.hidden) o.focus(); } }
+ if(e.target.closest && e.target.closest("#reqForm")){ const f=$("#reqForm"); if(f){ const o=readReqForm(f); delete o.consent; delete o.pconsent; store.set("imanli.reqDraft",o); } }
+});
+document.addEventListener("change", e=>{ if(e.target.id==="auSeek"){ try{ AU.el.currentTime=+e.target.value; }catch(_){} seeking=false; } });
+let qTimer;
+document.addEventListener("input", e=>{
+ if(e.target.id==="q"){ searchQ=e.target.value; clearTimeout(qTimer); qTimer=setTimeout(()=>{ const r=$("#results"); if(r) r.innerHTML=searchResults(searchQ); },220); }
+ if(e.target.id==="fontRange"){ S.font=+e.target.value; save(); document.documentElement.style.setProperty("--read",S.font+"px"); const fv=$("#fontVal"); if(fv) fv.textContent=S.font+"px"; }
+ if(e.target.id==="auSeek"){ seeking=true; const c=$("#auCur"); if(c) c.textContent=fmtT(+e.target.value); }
+ if(e.target.id==="rqAge"){ const a=parseInt(e.target.value,10), m=$("#rqMinor"); if(m) m.hidden=!(a>0 && a<18); }
+ if(e.target.closest && e.target.closest("#reqForm")){ e.target.classList.remove("bad"); const f=$("#reqForm"); const o=readReqForm(f); delete o.consent; delete o.pconsent; store.set("imanli.reqDraft",o); }
+ if(e.target.id==="prayerText"){ store.set("imanli.draft", e.target.value); }
+ if(e.target.id==="rmName"){ S.roomName=e.target.value.slice(0,30); save(); }
+ if(e.target.id==="rmCode"){ const v=e.target.value.replace(/\D/g,"").slice(0,4); if(v!==e.target.value) e.target.value=v; R.codeDraft=v; }
+});
+
+/* ===================== BOOT ===================== */
+async function loadBundled(L){
+ // In the Android build, bible_az.json / bible_ru.json can ship inside the app's assets.
+ try{ const r=await fetch(`bible_${L}.json`,{cache:"no-store"}); if(!r.ok) return null; const bb=parseBibleJSON(await r.text()); if(bb){ await DB.put(L,bb); } return bb; }catch(e){ return null; }
+}
+async function boot(){
+ render();
+ const ok=await DB.open();
+ for(const L of ["az","ru"]){
+  BIBLES[L] = (ok ? await DB.get(L) : null) || await loadBundled(L);
+ }
+ await audioRefresh();
+ render(false);
+ flushOutbox();
+}
+boot();
+setTimeout(()=>{ const s=$("#splash"); s.classList.add("out"); setTimeout(()=>s.remove(),520); }, 4500);
+})();
 </script>
-</body>
-</html>
+
+</body></html>
