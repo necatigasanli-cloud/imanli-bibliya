@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANTİK MƏKAN - Menyu</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+body{background:#fff;color:#111;padding-bottom:140px}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;padding:14px 16px;z-index:10}
+header h1{font-size:26px;letter-spacing:1px}
+header p{color:#666;font-size:13px;margin-top:2px}
+.masa{padding:12px 16px}
+.masa label{font-size:12px;color:#666;font-weight:700}
+.masa input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:6px;font-size:16px}
+.search{padding:0 16px}
+.search input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.tabs{position:sticky;top:96px;background:#fff;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;white-space:nowrap}
+.tabs button{border:1px solid #ddd;background:#f5f5f5;padding:10px 16px;border-radius:999px;font-size:15px;cursor:pointer}
+.tabs button.active{background:#111;color:#fff}
+h2{padding:16px 16px 8px;font-size:20px}
+.item{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f0f0}
+.item .pic{width:64px;height:64px;border-radius:12px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;overflow:hidden}
+.item .pic img{width:100%;height:100%;object-fit:cover}
+.item .info{flex:1}
+.item .info b{font-size:17px}
+.item .info div{color:#666;font-size:14px}
+.price{font-weight:800;font-size:17px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:20px;cursor:pointer}
+.cart{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.cart button{background:#22c55e;color:#fff;border:none;padding:13px 18px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>ANTİK MƏKAN</h1><p>PUB • Xoş gəlmisiniz! Seç, səbətə əlavə et, WhatsApp ilə göndər.</p></header>
+<div class="masa"><label>MASA NÖMRƏSİ</label><input id="masa" placeholder="Məs: 5"></div>
+<div class="search"><input id="search" placeholder="Məhsul axtar..."></div>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div class="cart"><div><b>Səbət</b><div id="total">Cəmi: 0m</div></div><button onclick="order()">WhatsApp ilə Sifariş Et</button></div>
+<script>
+const cats=["Hamısı","Pivələr","Sərin Sular","Məzələr","Pivə Setləri","Çay Setləri","Qəlyan"];
+const products=[
+{name:"NZS Pivə",price:1.80,cat:"Pivələr",emoji:"🍺"},
+{name:"Xırdalan Pivə",price:2.50,cat:"Pivələr",emoji:"🍺"},
+{name:"Abşeron Pivə",price:1.80,cat:"Pivələr",emoji:"🍺"},
+{name:"Efes 0%",price:3.50,cat:"Pivələr",emoji:"🍺"},
+{name:"Cola 0.5L",price:2,cat:"Sərin Sular",emoji:"🥤"},
+{name:"Cola 1L",price:2.50,cat:"Sərin Sular",emoji:"🥤"},
+{name:"Cola Banka",price:2.50,cat:"Sərin Sular",emoji:"🥤"},
+{name:"Hell",price:3,cat:"Sərin Sular",emoji:"⚡"},
+{name:"Sirab",price:2.50,cat:"Sərin Sular",emoji:"💧"},
+{name:"Cappy",price:3,cat:"Sərin Sular",emoji:"🧃"},
+{name:"Fanta",price:2.50,cat:"Sərin Sular",emoji:"🥤"},
+{name:"Bizon",price:2.50,cat:"Sərin Sular",emoji:"⚡"},
+{name:"Bizon böyük",price:2.50,cat:"Sərin Sular",emoji:"⚡"},
+{name:"Kartof Fri",price:3,cat:"Məzələr",emoji:"🍟"},
+{name:"Toyuq Qanadları",price:5,cat:"Məzələr",emoji:"<img src='qanad.jpg'>"},
+{name:"Toyuq Çelsi",price:8,cat:"Məzələr",emoji:"<img src='celsi.jpg'>"},
+{name:"Nacos",price:10,cat:"Məzələr",emoji:"<img src='nacos.jpg'>"},
+{name:"Soğan Halqaları",price:3,cat:"Məzələr",emoji:"<img src='sogan.jpg'>"},
+{name:"Çips",price:3,cat:"Məzələr",emoji:"🍿"},
+{name:"Pətənə",price:4,cat:"Məzələr",emoji:"🥨"},
+{name:"Boğaz (Doğranmış Pors)",price:3,cat:"Məzələr",emoji:"🍗"},
+{name:"Boğaz (1 Hissə)",price:1.50,cat:"Məzələr",emoji:"🍗"},
+{name:"Sacaq Pendir",price:3,cat:"Məzələr",emoji:"🧀"},
+{name:"Noxud",price:3,cat:"Məzələr",emoji:"🫘"},
+{name:"Toyuq Basdırma",price:6,cat:"Məzələr",emoji:"🍖"},
+{name:"SET 1",price:23,cat:"Pivə Setləri",emoji:"🍻"},
+{name:"SET 2",price:28,cat:"Pivə Setləri",emoji:"🍻"},
+{name:"SET 3",price:35,cat:"Pivə Setləri",emoji:"🍻"},
+{name:"SET 4",price:40,cat:"Pivə Setləri",emoji:"🍻"},
+{name:"Çay Seti 1",price:15,cat:"Çay Setləri",emoji:"🍵"},
+{name:"Çay Seti 2",price:20,cat:"Çay Setləri",emoji:"🍵"},
+{name:"Çay Seti 3",price:25,cat:"Çay Setləri",emoji:"🍵"},
+{name:"Qəlyan",price:8,cat:"Qəlyan",emoji:"💨"},
+{name:"Qəlyan Meyvədə",price:15,cat:"Qəlyan",emoji:"🍎"},
+];
+let active="Hamısı", cart={};
+function renderTabs(){
+  document.getElementById("tabs").innerHTML=cats.map(c=>`<button class="${c===active?"active":""}" onclick="setCat('${c}')">${c}</button>`).join("");
+}
+function setCat(c){active=c;renderTabs();renderList();}
+function renderList(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const list=products.filter(p=>(active==="Hamısı"||p.cat===active)&&p.name.toLowerCase().includes(q));
+  document.getElementById("list").innerHTML=list.map((p,i)=>{
+    const idx=products.indexOf(p);
+    const n=cart[idx]||0;
+    return `<div class="item"><div class="pic">${p.emoji}</div><div class="info"><b>${p.name}</b><div>${p.cat}</div></div><div class="price">${p.price}m</div><div class="qty"><button onclick="change(${idx},-1)">-</button><span>${n}</span><button onclick="change(${idx},1)">+</button></div></div>`;
+  }).join("")||"<p style='padding:16px;color:#666'>Məhsul tapılmadı</p>";
+}
+function change(i,d){cart[i]=Math.max(0,(cart[i]||0)+d); if(!cart[i]) delete cart[i]; renderList(); updateTotal();}
+function updateTotal(){let t=0; for(let k in cart) t+=products[k].price*cart[k]; document.getElementById("total").innerText="Cəmi: "+t.toFixed(2)+"m";}
+function order(){
+  const masa=document.getElementById("masa").value||"?";
+  let lines=Object.keys(cart).map(k=>`${products[k].name} x${cart[k]} - ${(products[k].price*cart[k]).toFixed(2)}m`);
+  if(!lines.length){alert("Zəhmət olmasa məhsul seçin");return;}
+  let total=Object.keys(cart).reduce((s,k)=>s+products[k].price*cart[k],0);
+  let msg=`Salam Antik Məkan! Sifarişim:%0AMasa: ${masa}%0A`+lines.join("%0A")+`%0ACəmi: ${total.toFixed(2)}m`;
+  window.open("https://wa.me/994103126106?text="+msg,"_blank");
+}
+document.getElementById("search").addEventListener("input",renderList);
+renderTabs();renderList();updateTotal();
+</script>
+</body>
+</html>
