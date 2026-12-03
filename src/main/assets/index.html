@@ -337,7 +337,7 @@ body.has-room.has-player .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-b
   <p class="sp-group">Bərdə Xidməti Qrup</p>
   <p class="sp-name">Necati Gasan</p>
   <p class="sp-motto">“Dünyanın səsi susanda, Allahın Kəlamını dinlə…”</p>
-  <p class="sp-ver">v1.3</p>
+  <p class="sp-ver">v1.4</p>
 </div>
 
 <div id="app"></div>
@@ -514,7 +514,63 @@ Object.assign(STR.ru,{
  rmNoMic:"Нет доступа к микрофону. Разрешите его в настройках телефона.", rmNoNet:"Не удалось подключиться к серверу. Проверьте интернет.",
  rmNotFound:"Комната с таким кодом не найдена. Проверьте код.", rmFull:"Комната заполнена (максимум 5 человек).", rmEnded:"Комната закрыта", rmLostNet:"Связь потеряна"
 });
-STR.az.version="Versiya 1.3"; STR.ru.version="Версия 1.3";
+Object.assign(STR,{en:{ home:"Home", books:"Books", search:"Search", favs:"Favorites", more:"More",
+  votd:"Verse of the day", cont:"Continue reading", start:"Start reading", startSub:"Genesis 1",
+  ot:"Old Testament", nt:"New Testament", chapters:"chapters", chapter:"Chapter",
+  prayer:"Prayer", prayerSub:"The Lord's Prayer and my prayers", history:"Reading history", historySub:"Chapters you read recently",
+  settings:"Settings", settingsSub:"Language, font, Bible text", about:"About",
+  copy:"Copy", share:"Share", fav:"Add to favorites", unfav:"Remove from favorites", clear:"Cancel",
+  copied:"Copied", sharedCopied:"Text copied — paste it wherever you like", copyFail:"Could not copy",
+  added:"Added to favorites", removed:"Removed from favorites",
+  prev:"Previous", next:"Next",
+  noText:"The Bible text for this language has not been loaded yet.", noTextBtn:"Load text",
+  demoNote:"Sample verses", demoChapter:"The full text of this chapter is not loaded. Only sample verses are shown below.",
+  emptyChapter:"The text of this chapter is not loaded.",
+  searchPh:"Word or verse, e.g. “love”, “John 3:16”", searchHint:"Type a word, phrase or verse reference. For example: John 3:16, Psalm 23, Matthew 5",
+  results:"results", noResults:"Nothing found", tooMany:"Only the first 300 results are shown", goTo:"Go",
+  favEmpty:"No favorite verses yet. While reading, tap a verse and press “Add to favorites”.",
+  histEmpty:"History is empty. The chapters you read will appear here.", clearHist:"Clear history", confirm:"Tap again to confirm",
+  lord:"The Lord's Prayer", lordRef:"Matthew 6:9-13", myPrayers:"My prayers", prayerPh:"Write your prayer here…", save:"Save",
+  answered:"Answered", markAnswered:"Mark as answered", undo:"Undo", del:"Delete", prayerEmpty:"No prayers written yet.",
+  saved:"Saved", lang:"App language", langSub:"The menu and the Bible text are shown in the selected language",
+  skin:"Theme", skinSub:"Color of the reading screen", skWhite:"White", skDark:"Black & Gold", skSepia:"Sepia", font:"Font size", fontPreview:"In the beginning God created the heaven and the earth.",
+  sources:"Bible text (read offline)", loaded:"Loaded", notLoaded:"Not loaded",
+  pick:"Choose JSON file", remove:"Remove", verses:"verses",
+  srcHelp:"The text is stored on your phone and can be read offline. The JSON file must contain 66 books in canonical order: each book has a <code>chapters</code> array, and each chapter is an array of verse strings.",
+  srcAz:"The Azerbaijani Bible translation is protected by copyright. Add the text only with the publisher's permission.",
+  srcRu:"The Synodal translation (1876) is in the public domain.",
+  srcEn:"The King James Version (1611/1769) is in the public domain.",
+  importOk:"Loaded", importBad:"File not recognized: a 66-book Bible JSON file is required", importing:"Loading…",
+  version:"Version 1.4", textless:"no text", readingNow:"Last read",
+  audio:"Audio Bible", audioSub:"New Testament · download once, listen offline",
+  auInfo:"Download the audio of a book once while you are online. Then you can listen without internet.",
+  auDl:"Download", auPlay:"Listen", auPause:"Pause", auLoading:"Downloading", auReady:"Downloaded · offline", auNone:"Not downloaded",
+  auNotYet:"The audio of this book has not been added yet", auFail:"Download failed. Check your internet.", auNeed:"Download this book's audio first",
+  auDone:"Audio downloaded", auWeb:"Audio download works in the Android app. It may not work in this preview.", auListen:"Listen", auClose:"Close", auOnline:"Listen online",
+  gTitle:"Get a free Gospel", gSub:"We will gladly give you the Gospel as a gift. We look forward to your request.", gShort:"We give the Gospel for free",
+  gIntro:"Please fill in the form below. Your request will be passed to Bərdə Xidməti Qrup and our team will contact you as soon as possible. The book is completely free.",
+  fName:"Your first and last name", fPhone:"Phone (WhatsApp / Telegram)", fCity:"City / district", fCityPick:"Choose…", fCityOther:"Other / abroad",
+  fAge:"Your age", fParent:"Since you are under 18, the book is given with the consent of your parent (guardian). We will contact your parent.",
+  fPName:"Parent's (guardian's) name", fPPhone:"Parent's (guardian's) phone", fPConsent:"My parent (guardian) knows about this request and gives consent.",
+  fHow:"How would you like to receive the book?", hwMeet:"In person", hwPost:"By mail", hwAny:"Either", fNote:"Additional note (optional)", fNotePh:"For example, a convenient time for a call",
+  fConsent:"I agree that my data is used only to deliver the book and to contact me.",
+  fSend:"Send request", fReq:"Please fill in the fields marked with an asterisk (*).", fWait:"Your request has already been received. Please try again in a minute.",
+  dOkT:"Your request was received", dOk:"Thank you for your interest! Our team will contact you as soon as possible. God bless you.",
+  dPendT:"Your request was saved", dPend:"There is no internet connection right now. Your request is saved on your phone and will be sent automatically when the connection returns.",
+  dBack:"Back to home", auNoStore:"Audio could not be stored on this phone. Use the “Listen online” button.",
+  room:"Live Study", roomSub:"Voice call · everyone sees the same verse",
+  rmIntro:"2–5 people study the Word together in a voice call. When the host opens a chapter, it opens on everyone's screen. Select a verse and press “Show to everyone” and it lights up in gold for all. Internet and microphone required.",
+  rmName:"Your name", rmNamePh:"E.g. John", rmCreate:"Create room", rmOr:"or", rmCode:"Room code", rmCodePh:"0000", rmJoin:"Join",
+  rmConnecting:"Connecting…", rmCancel:"Cancel", rmLeave:"Leave room", rmEnd:"Close room", rmMute:"Mute", rmUnmute:"Unmute",
+  rmShareCode:"Share code", rmShareMsg:"İMANLI BİBLİYA · Live Study\nCode to join the room: ", rmPeople:"Participants", rmHost:"Host", rmYou:"(you)",
+  rmNow:"Open now", rmNothing:"No chapter has been shared yet", rmOpen:"Open", rmLive:"Live", rmPersons:"people",
+  rmTipHost:"You are the host: every chapter you open opens for everyone automatically.", rmTipGuest:"When the host opens a chapter, it will open for you too. You can select a verse and press “Show to everyone”.",
+  rmShowAll:"Show to everyone", rmShared:"Shown to everyone", rmJoined:"joined", rmLeft:"left", rmCreated:"Room created",
+  rmNeedName:"Please enter your name", rmBadCode:"The code must be 4 digits",
+  rmNoMic:"Microphone permission was denied. Allow it in your phone settings.", rmNoNet:"Could not connect to the server. Check your internet.",
+  rmNotFound:"No room found with this code. Check the code.", rmFull:"The room is full (5 people maximum).", rmEnded:"The room was closed", rmLostNet:"Connection lost"
+}});
+STR.az.version="Versiya 1.4"; STR.ru.version="Версия 1.4";
 
 /* ===================== STATE ===================== */
 const store = {
@@ -523,7 +579,8 @@ const store = {
 };
 const S = Object.assign({lang:"az", skin:"white", audioRate:1, audioPos:{}, font:19, testament:"OT", favs:[], hist:[], last:null, prayers:[]}, store.get("imanli.state",{}));
 const save = () => store.set("imanli.state", S);
-const BIBLES = { az:null, ru:null };
+const BIBLES = { az:null, ru:null, en:null };
+DEMO.en = {};
 
 const DB = {
  db:null,
@@ -539,7 +596,8 @@ const DB = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const T = k => (STR[S.lang][k] ?? STR.az[k] ?? k);
-const bookName = (b, L=S.lang) => BOOKS[b][L==="ru"?3:2];
+const EN_NAMES = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"];
+const bookName = (b, L=S.lang) => L==="en"?EN_NAMES[b]:BOOKS[b][L==="ru"?3:2];
 const chapterCount = (b, L=S.lang) => { const bb=BIBLES[L]; return bb && bb[b] && bb[b].length ? bb[b].length : BOOKS[b][1]; };
 function verseText(L,b,c,v){
  const bb=BIBLES[L];
@@ -556,7 +614,7 @@ function chapterVerses(L,b,c){
 }
 const norm = s => s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ə/g,"e").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ç/g,"c").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ё/g,"е").replace(/[\s.]/g,"");
 const normWord = s => s.toLocaleLowerCase(S.lang==="az"?"tr":"ru").replace(/ё/g,"е");
-const MONTHS = { az:["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"], ru:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"] };
+const MONTHS = { az:["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"], en:["January","February","March","April","May","June","July","August","September","October","November","December"], ru:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"] };
 const fmtDate = t => { const d=new Date(t); return `${d.getDate()} ${MONTHS[S.lang][d.getMonth()]} ${d.getFullYear()}`; };
 
 let toastTimer;
@@ -640,7 +698,7 @@ function topbar(title, opts={}){
  const backBtn = opts.back ? `<button class="icon-btn" data-act="back" aria-label="Back">${I.back}</button>` : "";
  return `<header class="topbar">${backBtn}<h1 class="${opts.brand?"brand":""}">${title}</h1>${opts.right||""}</header>`;
 }
-const langPill = () => `<div class="lang-pill" role="group" aria-label="Language"><button data-lang="az" aria-pressed="${S.lang==="az"}">AZ</button><button data-lang="ru" aria-pressed="${S.lang==="ru"}">RU</button></div>`;
+const langPill = () => `<div class="lang-pill" role="group" aria-label="Language"><button data-lang="az" aria-pressed="${S.lang==="az"}">AZ</button><button data-lang="ru" aria-pressed="${S.lang==="ru"}">RU</button><button data-lang="en" aria-pressed="${S.lang==="en"}">EN</button></div>`;
 const noTextNotice = () => BIBLES[S.lang] ? "" : `<div class="notice">${I.info}<div>${esc(T("noText"))} <button data-act="settings">${esc(T("noTextBtn"))}</button></div></div>`;
 
 function renderTabbar(){
@@ -747,7 +805,7 @@ function parseRef(q){
  const m=q.trim().match(/^(.+?)\s*(\d+)(?:\s*[:.,]\s*(\d+))?$/);
  if(!m) return null;
  const key=norm(m[1]); if(!key) return null;
- for(const L of [S.lang, S.lang==="az"?"ru":"az"]){
+ for(const L of [S.lang, ...["az","ru","en"].filter(x=>x!==S.lang)]){
   for(let b=0;b<BOOKS.length;b++){
    const nm=norm(bookName(b,L)), nm2=norm(bookName(b,L).replace(/^(От|Деяния)\s*/,""));
    if(nm.startsWith(key)||nm2.startsWith(key)) return {b,c:+m[2],v:m[3]?+m[3]:null};
@@ -859,6 +917,7 @@ function renderSettings(){
   <p class="small" style="margin:0">${T("srcHelp")}</p>
   ${src("az","Azərbaycan dili",esc(T("srcAz")))}
   ${src("ru","Русский язык",T("srcRu"))}
+  ${src("en","English",T("srcEn"))}
  </main>`;
 }
 
@@ -1371,7 +1430,7 @@ window.addEventListener("pagehide", ()=>{ if(R.st!=="idle") roomLeave(true); });
 
 function render(scrollKeep=true){
  document.documentElement.style.setProperty("--read", S.font+"px");
- document.documentElement.lang = S.lang==="ru"?"ru":"az";
+ document.documentElement.lang = S.lang==="ru"?"ru":S.lang==="en"?"en":"az";
  applySkin();
  const fn={home:renderHome,books:renderBooks,chapters:renderChapters,reader:renderReader,search:renderSearch,favs:renderFavs,more:renderMore,history:renderHistory,prayer:renderPrayer,settings:renderSettings,about:renderAbout,audio:renderAudio,incil:renderIncil,room:renderRoom}[view.name]||renderHome;
  const y=window.scrollY;
@@ -1534,7 +1593,7 @@ async function loadBundled(L){
 async function boot(){
  render();
  const ok=await DB.open();
- for(const L of ["az","ru"]){
+ for(const L of ["az","ru","en"]){
   BIBLES[L] = (ok ? await DB.get(L) : null) || await loadBundled(L);
  }
  await audioRefresh();
