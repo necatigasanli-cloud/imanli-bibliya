@@ -7,7 +7,7 @@
 
     <application
         android:label="İMANLI BİBLİYA"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@drawable/icon"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
