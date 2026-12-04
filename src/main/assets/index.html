@@ -343,7 +343,7 @@ body.has-room.has-player .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-b
   <p class="sp-group">Bərdə Xidməti Qrup</p>
   <p class="sp-name">Necati Gasan</p>
   <p class="sp-motto">“Dünyanın səsi susanda, Allahın Kəlamını dinlə…”</p>
-  <p class="sp-ver">v1.5</p>
+  <p class="sp-ver">v1.6</p>
 </div>
 
 <div id="app"></div>
@@ -551,7 +551,7 @@ Object.assign(STR,{en:{ rec:"Voice recorder", recSub:"Record your reading and li
   srcRu:"The Synodal translation (1876) is in the public domain.",
   srcEn:"The King James Version (1611/1769) is in the public domain.",
   importOk:"Loaded", importBad:"File not recognized: a 66-book Bible JSON file is required", importing:"Loading…",
-  version:"Version 1.5", textless:"no text", readingNow:"Last read",
+  version:"Version 1.6", textless:"no text", readingNow:"Last read",
   audio:"Audio Bible", audioSub:"New Testament · download once, listen offline",
   auInfo:"Download the audio of a book once while you are online. Then you can listen without internet.",
   auDl:"Download", auPlay:"Listen", auPause:"Pause", auLoading:"Downloading", auReady:"Downloaded · offline", auNone:"Not downloaded",
@@ -580,7 +580,7 @@ Object.assign(STR,{en:{ rec:"Voice recorder", recSub:"Record your reading and li
   rmNoMic:"Microphone permission was denied. Allow it in your phone settings.", rmNoNet:"Could not connect to the server. Check your internet.",
   rmNotFound:"No room found with this code. Check the code.", rmFull:"The room is full (5 people maximum).", rmEnded:"The room was closed", rmLostNet:"Connection lost"
 }});
-STR.az.version="Versiya 1.5"; STR.ru.version="Версия 1.5";
+STR.az.version="Versiya 1.6"; STR.ru.version="Версия 1.6";
 
 /* ===================== STATE ===================== */
 const store = {
@@ -710,7 +710,7 @@ function topbar(title, opts={}){
  return `<header class="topbar">${backBtn}<h1 class="${opts.brand?"brand":""}">${title}</h1>${opts.right||""}</header>`;
 }
 const langPill = () => `<div class="lang-pill" role="group" aria-label="Language"><button data-lang="az" aria-pressed="${S.lang==="az"}">AZ</button><button data-lang="ru" aria-pressed="${S.lang==="ru"}">RU</button><button data-lang="en" aria-pressed="${S.lang==="en"}">EN</button></div>`;
-const noTextNotice = () => BIBLES[S.lang] ? "" : `<div class="notice">${I.info}<div>${esc(T("noText"))} <button data-act="settings">${esc(T("noTextBtn"))}</button></div></div>`;
+const noTextNotice = () => (BIBLES[S.lang]||LOADING) ? "" : `<div class="notice">${I.info}<div>${esc(T("noText"))} <button data-act="settings">${esc(T("noTextBtn"))}</button></div></div>`;
 
 function renderTabbar(){
  const cur = ({home:"home",books:"books",chapters:"books",reader:"books",search:"search",favs:"favs"})[view.name] || "more";
@@ -736,7 +736,7 @@ function renderHome(){
    </div></section>`;
  } else {
   const [b,c,v]=VOTD[day%VOTD.length];
-  votd=`<section class="card votd"><div class="label">${esc(T("votd"))}</div><blockquote class="muted">${esc(T("noText"))}</blockquote><cite>${esc(bookName(b))} ${c}:${v}</cite>
+  votd=`<section class="card votd"><div class="label">${esc(T("votd"))}</div><blockquote class="muted">${LOADING?"…":esc(T("noText"))}</blockquote><cite>${esc(bookName(b))} ${c}:${v}</cite>
    <div class="row-actions"><button class="chip" data-act="settings">${I.upload}${esc(T("noTextBtn"))}</button></div></section>`;
  }
  const last = S.last;
@@ -966,12 +966,27 @@ async function tgSend(text, retry=true){
   return r.ok && j.ok !== false;
  }catch(e){ return false; }
 }
+// İncil müraciətləri Firebase-ə də yazılır (admin proqramı oradan oxuyur). Telegram bildirişi qalır.
+const FB = { db:"https://imanlibibliya-default-rtdb.europe-west1.firebasedatabase.app" };
+async function fbSend(rec){
+ try{
+  const r=await fetch(FB.db+"/requests.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
+  return r.ok;
+ }catch(e){ return false; }
+}
 let flushing=false;
 async function flushOutbox(){
  if(flushing) return; flushing=true;
  try{
   let q=outbox.get();
-  while(q.length){ const ok=await tgSend(q[0].text); if(!ok) break; q=outbox.get(); q.shift(); outbox.set(q); }
+  while(q.length){
+   const it=q[0];
+   if(it.rec && !it.fbOk && (it.fbTry||0)<5){
+    it.fbOk = await fbSend(it.rec); if(!it.fbOk) it.fbTry=(it.fbTry||0)+1; outbox.set(q);
+   }
+   const ok=await tgSend(it.text); if(!ok) break;
+   q=outbox.get(); q.shift(); outbox.set(q);
+  }
  } finally { flushing=false; }
  return outbox.get().length===0;
 }
@@ -1032,7 +1047,9 @@ async function submitReq(f){
  const city=o.city==="other"?o.cityOther:o.city;
  const now=new Date(), stamp=`${String(now.getDate()).padStart(2,"0")}.${String(now.getMonth()+1).padStart(2,"0")}.${now.getFullYear()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
  const text=`📖 YENİ İNCİL MÜRACİƏTİ\n\n👤 Ad: ${o.name}\n📞 Telefon: ${o.phone}\n📍 Yer: ${city}\n🎂 Yaş: ${age}\n🚚 Çatdırılma: ${HW[o.how]||o.how}`+(minor?`\n\n⚠️ 18 yaşdan kiçikdir — əlaqəni valideynlə saxlayın\n👪 Valideyn: ${o.pname}\n📞 Valideynin telefonu: ${o.pphone}\n✅ Valideyn razılığı qeyd olunub`:"")+(o.note?`\n📝 Qeyd: ${o.note}`:"")+`\n🕐 ${stamp}\n\n— İMANLI BİBLİYA tətbiqi`;
- const q=outbox.get(); q.push({text,t:Date.now()}); outbox.set(q);
+ const rec={name:o.name,phone:o.phone,city,age,how:o.how||"any",note:o.note||"",t:Date.now(),status:"new",lang:S.lang};
+ if(minor) rec.guardian={name:o.pname,phone:o.pphone};
+ const q=outbox.get(); q.push({text,t:Date.now(),rec}); outbox.set(q);
  store.set("imanli.reqLast",Date.now());
  const btn=f.querySelector("button[type=submit]"); btn.disabled=true;
  const allSent=await flushOutbox();
@@ -1659,12 +1676,21 @@ async function loadBundled(L){
  // In the Android build, bible_az.json / bible_ru.json can ship inside the app's assets.
  try{ const r=await fetch(`bible_${L}.json`,{cache:"no-store"}); if(!r.ok) return null; const bb=parseBibleJSON(await r.text()); if(bb){ await DB.put(L,bb); } return bb; }catch(e){ return null; }
 }
+let LOADING=true;
+const idle = ms => new Promise(r=>setTimeout(r,ms));
 async function boot(){
  render();
+ // Heavy work (opening the database, parsing the Bibles) waits until the intro has finished, so the lightning animation stays smooth.
+ await idle(6400);
  const ok=await DB.open();
- for(const L of ["az","ru","en"]){
+ const order=[S.lang, ...["az","ru","en"].filter(x=>x!==S.lang)];
+ for(let i=0;i<order.length;i++){
+  const L=order[i];
   BIBLES[L] = (ok ? await DB.get(L) : null) || await loadBundled(L);
+  if(i===0){ LOADING=false; render(false); }
+  await idle(60);
  }
+ LOADING=false;
  await audioRefresh();
  await recLoad();
  render(false);
