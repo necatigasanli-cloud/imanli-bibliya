@@ -274,6 +274,12 @@ body.has-player .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom
 /* ---------- Live study room ---------- */
 .roombar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:24;background:var(--surface-2);border-top:1px solid var(--gold-deep);box-shadow:0 -8px 24px var(--shadow);padding-block:6px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 body.has-player .roombar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 100px)}
+.recpill{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:#2a0f0c;border:1px solid #e0483a;color:#fff;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.recpill .rd{width:10px;height:10px;border-radius:50%;background:#e0483a;animation:rdp 1s infinite}
+.recpill button{background:#e0483a;color:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px}
+@keyframes rdp{50%{opacity:.25}}
+.icon-btn.recon{color:#e0483a}
+.recaudio{width:100%;margin-top:8px}
 .roombar .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:8px}
 .roombar .rb-t{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}
 .roombar .rb-t b{display:block;font-size:13px;font-weight:600;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -337,12 +343,13 @@ body.has-room.has-player .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-b
   <p class="sp-group">Bərdə Xidməti Qrup</p>
   <p class="sp-name">Necati Gasan</p>
   <p class="sp-motto">“Dünyanın səsi susanda, Allahın Kəlamını dinlə…”</p>
-  <p class="sp-ver">v1.4</p>
+  <p class="sp-ver">v1.5</p>
 </div>
 
 <div id="app"></div>
 <div class="player" id="player" hidden></div>
 <div class="roombar" id="roombar" hidden></div>
+<div class="recpill" id="recpill" hidden></div>
 <div id="roomAudio" hidden></div>
 <nav class="tabbar" id="tabbar"></nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -489,6 +496,7 @@ const STR = {
 };
 
 Object.assign(STR.az,{
+ rec:"Səs yazıcı", recSub:"Kitab oxuyarkən səsini yaz və dinlə", recInfo:"Oxuyarkən qırmızı mikrofon düyməsinə bas, səsin telefonda saxlanır. Yazılar internet olmadan dinlənir və heç yerə göndərilmir.", recEmpty:"Hələ yazı yoxdur. Fəsil oxuyarkən yuxarıdakı mikrofon düyməsinə bas.", recStop:"Dayandır", recSaved:"Yazı saxlandı", recNoSupport:"Bu telefonda səs yazmaq dəstəklənmir", recFree:"Səs yazısı", recFail:"Yazı saxlanmadı",
  room:"Canlı Araşdırma", roomSub:"Səsli zəng · hamı eyni ayəni görür",
  rmIntro:"2–5 nəfər səsli danışaraq birlikdə Kəlamı araşdırın. Aparıcı fəsil açanda o fəsil hamının ekranında açılır. Ayəni seçib «Hamıya göstər» basanda o ayə hamıda qızılı rənglə işıqlanır. İnternet və mikrofon lazımdır.",
  rmName:"Adınız", rmNamePh:"Məs. Necati", rmCreate:"Otaq yarat", rmOr:"və ya", rmCode:"Otaq kodu", rmCodePh:"0000", rmJoin:"Qoşul",
@@ -502,6 +510,7 @@ Object.assign(STR.az,{
  rmNotFound:"Bu kodla otaq tapılmadı. Kodu yoxlayın.", rmFull:"Otaq doludur (ən çox 5 nəfər).", rmEnded:"Otaq bağlandı", rmLostNet:"Bağlantı kəsildi"
 });
 Object.assign(STR.ru,{
+ rec:"Диктофон", recSub:"Записывайте своё чтение и слушайте", recInfo:"Нажмите красную кнопку микрофона во время чтения, и ваш голос сохранится на телефоне. Записи слушаются без интернета и никуда не отправляются.", recEmpty:"Записей пока нет. Нажмите кнопку микрофона при чтении главы.", recStop:"Стоп", recSaved:"Запись сохранена", recNoSupport:"Запись голоса не поддерживается на этом телефоне", recFree:"Голосовая запись", recFail:"Не удалось сохранить запись",
  room:"Живое изучение", roomSub:"Голосовой звонок · все видят один стих",
  rmIntro:"2–5 человек изучают Слово вместе в голосовом звонке. Когда ведущий открывает главу, она открывается у всех. Выделите стих и нажмите «Показать всем» — он подсветится золотым у всех. Нужны интернет и микрофон.",
  rmName:"Ваше имя", rmNamePh:"Напр. Николай", rmCreate:"Создать комнату", rmOr:"или", rmCode:"Код комнаты", rmCodePh:"0000", rmJoin:"Войти",
@@ -514,7 +523,8 @@ Object.assign(STR.ru,{
  rmNoMic:"Нет доступа к микрофону. Разрешите его в настройках телефона.", rmNoNet:"Не удалось подключиться к серверу. Проверьте интернет.",
  rmNotFound:"Комната с таким кодом не найдена. Проверьте код.", rmFull:"Комната заполнена (максимум 5 человек).", rmEnded:"Комната закрыта", rmLostNet:"Связь потеряна"
 });
-Object.assign(STR,{en:{ home:"Home", books:"Books", search:"Search", favs:"Favorites", more:"More",
+Object.assign(STR,{en:{ rec:"Voice recorder", recSub:"Record your reading and listen back", recInfo:"Tap the red microphone button while reading and your voice is saved on your phone. Recordings play offline and are never sent anywhere.", recEmpty:"No recordings yet. Tap the microphone button while reading a chapter.", recStop:"Stop", recSaved:"Recording saved", recNoSupport:"Voice recording is not supported on this phone", recFree:"Voice recording", recFail:"Could not save the recording",
+ home:"Home", books:"Books", search:"Search", favs:"Favorites", more:"More",
   votd:"Verse of the day", cont:"Continue reading", start:"Start reading", startSub:"Genesis 1",
   ot:"Old Testament", nt:"New Testament", chapters:"chapters", chapter:"Chapter",
   prayer:"Prayer", prayerSub:"The Lord's Prayer and my prayers", history:"Reading history", historySub:"Chapters you read recently",
@@ -541,7 +551,7 @@ Object.assign(STR,{en:{ home:"Home", books:"Books", search:"Search", favs:"Favor
   srcRu:"The Synodal translation (1876) is in the public domain.",
   srcEn:"The King James Version (1611/1769) is in the public domain.",
   importOk:"Loaded", importBad:"File not recognized: a 66-book Bible JSON file is required", importing:"Loading…",
-  version:"Version 1.4", textless:"no text", readingNow:"Last read",
+  version:"Version 1.5", textless:"no text", readingNow:"Last read",
   audio:"Audio Bible", audioSub:"New Testament · download once, listen offline",
   auInfo:"Download the audio of a book once while you are online. Then you can listen without internet.",
   auDl:"Download", auPlay:"Listen", auPause:"Pause", auLoading:"Downloading", auReady:"Downloaded · offline", auNone:"Not downloaded",
@@ -570,7 +580,7 @@ Object.assign(STR,{en:{ home:"Home", books:"Books", search:"Search", favs:"Favor
   rmNoMic:"Microphone permission was denied. Allow it in your phone settings.", rmNoNet:"Could not connect to the server. Check your internet.",
   rmNotFound:"No room found with this code. Check the code.", rmFull:"The room is full (5 people maximum).", rmEnded:"The room was closed", rmLostNet:"Connection lost"
 }});
-STR.az.version="Versiya 1.4"; STR.ru.version="Версия 1.4";
+STR.az.version="Versiya 1.5"; STR.ru.version="Версия 1.5";
 
 /* ===================== STATE ===================== */
 const store = {
@@ -584,9 +594,10 @@ DEMO.en = {};
 
 const DB = {
  db:null,
- open(){ return new Promise(res=>{ try{ const r=indexedDB.open("imanli",2); r.onupgradeneeded=()=>{ const d=r.result; ["bibles","audio"].forEach(n=>{ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess=()=>{this.db=r.result;res(true)}; r.onerror=()=>res(false); }catch(e){ res(false); } }); },
+ open(){ return new Promise(res=>{ try{ const r=indexedDB.open("imanli",3); r.onupgradeneeded=()=>{ const d=r.result; ["bibles","audio","rec"].forEach(n=>{ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess=()=>{this.db=r.result;res(true)}; r.onerror=()=>res(false); }catch(e){ res(false); } }); },
  tx(mode,st){ return this.db.transaction(st,mode).objectStore(st); },
  get(k,st="bibles"){ return new Promise(res=>{ if(!this.db) return res(null); try{ const q=this.tx("readonly",st).get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null);}catch(e){res(null)} }); },
+ all(st){ return new Promise(res=>{ if(!this.db) return res([]); try{ const q=this.tx("readonly",st).getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]);}catch(e){res([])} }); },
  keys(st){ return new Promise(res=>{ if(!this.db) return res([]); try{ const q=this.tx("readonly",st).getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]);}catch(e){res([])} }); },
  put(k,v,st="bibles"){ return new Promise(res=>{ if(!this.db) return res(false); try{ const q=this.tx("readwrite",st).put(v,k); q.onsuccess=()=>res(true); q.onerror=()=>res(false);}catch(e){res(false)} }); },
  del(k,st="bibles"){ return new Promise(res=>{ if(!this.db) return res(false); try{ const q=this.tx("readwrite",st).delete(k); q.onsuccess=()=>res(true); q.onerror=()=>res(false);}catch(e){res(false)} }); }
@@ -743,6 +754,7 @@ function renderHome(){
    <button class="tile" data-go="history">${I.clock}<b>${esc(T("history"))}</b><span>${esc(T("historySub"))}</span></button>
    <button class="tile" data-go="audio">${I.headphones}<b>${esc(T("audio"))}</b><span>${esc(T("audioSub"))}</span></button>
    <button class="tile" data-tab="favs">${I.star}<b>${esc(T("favs"))}</b><span>${S.favs.length} ${esc(T("verses"))}</span></button>
+   <button class="tile" data-go="rec" style="grid-column:1/-1">${I.mic}<b>${esc(T("rec"))}</b><span>${esc(T("recSub"))}</span></button>
   </div>
   ${noTextNotice()}
  </main>`;
@@ -777,7 +789,7 @@ function renderReader(){
  const liveSet=new Set(R.hl && R.st==="live" && R.hl.b===b && R.hl.c===c ? R.hl.vs : []);
  body += `<div class="verses">${data.list.map(([v,t])=>`<span class="v ${sel.has(v)?"sel":""} ${favSet.has(v)?"fav":""} ${liveSet.has(v)?"live":""}" id="v${v}" data-v="${v}" role="button" tabindex="0"><sup>${v}</sup>${esc(t)}</span>`).join("")}</div>`;
  const prevOk = c>1 || b>0, nextOk = c<n || b<BOOKS.length-1;
- const right = (hasAudioBook(b)?`<button class="icon-btn" data-au-play="${b}" aria-label="${esc(T("auListen"))}">${I.headphones}</button>`:"") + `<div class="font-ctl"><button data-font="-1" aria-label="A-">A</button><button data-font="1" aria-label="A+">A</button></div>`;
+ const right = `<button class="icon-btn ${REC.on?"recon":""}" data-rec="toggle" aria-label="${esc(REC.on?T("recStop"):T("rec"))}">${I.mic}</button>` + (hasAudioBook(b)?`<button class="icon-btn" data-au-play="${b}" aria-label="${esc(T("auListen"))}">${I.headphones}</button>`:"") + `<div class="font-ctl"><button data-font="-1" aria-label="A-">A</button><button data-font="1" aria-label="A+">A</button></div>`;
  let bar="";
  if(sel.size){
   const vs=[...sel], allFav=vs.every(v=>favSet.has(v));
@@ -864,6 +876,7 @@ function renderMore(){
   ${link("incil",I.gift,T("gTitle"),T("gShort"))}
   ${link("room",I.live,T("room"),T("roomSub"))}
   ${link("audio",I.headphones,T("audio"),T("audioSub"))}
+  ${link("rec",I.mic,T("rec"),T("recSub"))}
   ${link("prayer",I.pray,T("prayer"),T("prayerSub"))}
   ${link("history",I.clock,T("history"),T("historySub"))}
   ${link("settings",I.gear,T("settings"),T("settingsSub"))}
@@ -1150,6 +1163,60 @@ function renderAudio(){
   <div class="label">${esc(T("nt"))}</div><div>${rows}</div></main>`;
 }
 
+/* ===================== VOICE RECORDER ===================== */
+const REC={on:false,mr:null,stream:null,chunks:[],t0:0,tick:null,b:null,c:null,list:[],cur:null,url:null};
+function recMime(){ for(const m of ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"]){ try{ if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }catch(e){} } return ""; }
+function recPill(){
+ const el=$("#recpill"); if(!el) return;
+ if(!REC.on){ el.hidden=true; el.innerHTML=""; return; }
+ el.hidden=false; el.innerHTML=`<span class="rd"></span><b>${fmtT((Date.now()-REC.t0)/1000)}</b><button data-rec="stop">${esc(T("recStop"))}</button>`;
+}
+function recRelease(){ try{ if(REC.stream) REC.stream.getTracks().forEach(t=>t.stop()); }catch(e){} REC.stream=null; REC.mr=null; clearInterval(REC.tick); REC.on=false; recPill(); }
+async function recLoad(){ const a=await DB.all("rec"); REC.list=(a||[]).filter(x=>x&&x.blob).sort((x,y)=>y.id-x.id); }
+async function recStart(){
+ if(REC.on) return;
+ if(!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast(T("recNoSupport")); return; }
+ try{ if(AU && AU.el) AU.el.pause(); }catch(e){}
+ try{ REC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }catch(e){ toast(T("rmNoMic")); return; }
+ const mime=recMime(); let mr;
+ try{ mr=new MediaRecorder(REC.stream, mime?{mimeType:mime}:undefined); }catch(e){ recRelease(); toast(T("recNoSupport")); return; }
+ REC.mr=mr; REC.chunks=[]; REC.b=view.name==="reader"?view.b:null; REC.c=view.name==="reader"?view.c:null;
+ mr.ondataavailable=ev=>{ if(ev.data && ev.data.size) REC.chunks.push(ev.data); };
+ mr.onstop=recFinish;
+ mr.start(1000); REC.on=true; REC.t0=Date.now(); REC.tick=setInterval(recPill,500); recPill();
+ if(view.name==="reader") render(false);
+}
+function recStop(){ try{ if(REC.mr && REC.mr.state!=="inactive") REC.mr.stop(); else recRelease(); }catch(e){ recRelease(); } }
+async function recFinish(){
+ const mr=REC.mr, dur=(Date.now()-REC.t0)/1000, chunks=REC.chunks, b=REC.b, c=REC.c;
+ const type=(mr&&mr.mimeType)||"audio/webm";
+ recRelease();
+ if(dur<1 || !chunks.length){ if(view.name==="reader"||view.name==="rec") render(false); return; }
+ const item={id:Date.now(), b, c, lang:S.lang, dur, type, blob:new Blob(chunks,{type})};
+ const ok=await DB.put(item.id,item,"rec");
+ if(ok){ REC.list.unshift(item); toast(T("recSaved")); } else toast(T("recFail"));
+ if(view.name==="reader"||view.name==="rec") render(false);
+}
+function recTitle(r){ return r.b!=null ? `${bookName(r.b,r.lang||S.lang)} ${r.c}` : T("recFree"); }
+function renderRec(){
+ const rows=REC.list.map(r=>{ const cur=REC.cur===r.id;
+  return `<div class="au-row ${cur?"playing":""}"><div class="t"><b>${esc(recTitle(r))}</b><span>${esc(fmtDate(r.id))} · ${fmtT(r.dur)}</span>${cur&&REC.url?`<audio id="recAudio" class="recaudio" controls src="${REC.url}"></audio>`:""}</div>
+   <div class="acts"><button class="mini gold" data-rec="play" data-id="${r.id}">${esc(cur?T("auPause"):T("auPlay"))}</button><button class="mini warn" data-confirm="delRec" data-id="${r.id}">${esc(T("del"))}</button></div></div>`; }).join("");
+ return topbar(esc(T("rec")),{back:true}) + `<main class="page">
+  <div class="notice">${I.mic}<div>${esc(T("recInfo"))}</div></div>
+  <div style="margin:4px 0 14px"><button class="btn" data-rec="toggle">${I.mic}${esc(REC.on?T("recStop"):T("rec"))}</button></div>
+  ${rows||`<p class="muted" style="margin:0">${esc(T("recEmpty"))}</p>`}</main>`;
+}
+function recPlay(id){
+ if(REC.cur===id){ const a=$("#recAudio"); if(a){ if(a.paused) a.play().catch(()=>{}); else a.pause(); } return; }
+ const r=REC.list.find(x=>x.id===id); if(!r) return;
+ try{ if(AU && AU.el) AU.el.pause(); }catch(e){}
+ if(REC.url) URL.revokeObjectURL(REC.url);
+ REC.cur=id; REC.url=URL.createObjectURL(r.blob); render(false);
+ const a=$("#recAudio"); if(a) a.play().catch(()=>{});
+}
+async function recDelete(id){ await DB.del(id,"rec"); REC.list=REC.list.filter(x=>x.id!==id); if(REC.cur===id){ REC.cur=null; if(REC.url) URL.revokeObjectURL(REC.url); REC.url=null; } render(false); }
+
 /* ===================== LIVE STUDY ROOM ===================== */
 // Voice goes phone-to-phone (WebRTC, full mesh). The room code and verse sync use the free PeerJS
 // signalling server; the host phone keeps the participant list and relays "open this passage" messages.
@@ -1432,7 +1499,7 @@ function render(scrollKeep=true){
  document.documentElement.style.setProperty("--read", S.font+"px");
  document.documentElement.lang = S.lang==="ru"?"ru":S.lang==="en"?"en":"az";
  applySkin();
- const fn={home:renderHome,books:renderBooks,chapters:renderChapters,reader:renderReader,search:renderSearch,favs:renderFavs,more:renderMore,history:renderHistory,prayer:renderPrayer,settings:renderSettings,about:renderAbout,audio:renderAudio,incil:renderIncil,room:renderRoom}[view.name]||renderHome;
+ const fn={home:renderHome,books:renderBooks,chapters:renderChapters,reader:renderReader,search:renderSearch,favs:renderFavs,more:renderMore,history:renderHistory,prayer:renderPrayer,settings:renderSettings,about:renderAbout,audio:renderAudio,rec:renderRec,incil:renderIncil,room:renderRoom}[view.name]||renderHome;
  const y=window.scrollY;
  $("#app").innerHTML = fn();
  renderTabbar();
@@ -1492,6 +1559,7 @@ $("#filepick").addEventListener("change", async e=>{
 document.addEventListener("click", async e=>{
  const t=e.target.closest("button,[data-v]"); if(!t) return;
  const d=t.dataset;
+ if(d.rec){ if(d.rec==="toggle") return REC.on?recStop():recStart(); if(d.rec==="stop") return recStop(); if(d.rec==="play") return recPlay(+d.id); }
  if(d.tab){ return tab(d.tab); }
  if(d.act==="back"){ return back(); }
  if(d.act==="settings"){ return go({name:"settings"}); }
@@ -1553,6 +1621,7 @@ document.addEventListener("click", async e=>{
   if(!armed(key,t)) return;
   if(d.confirm==="clearHist"){ S.hist=[]; save(); return render(false); }
   if(d.confirm==="delPrayer"){ S.prayers=S.prayers.filter(p=>String(p.id)!==d.id); save(); return render(false); }
+  if(d.confirm==="delRec"){ return recDelete(+d.id); }
   if(d.confirm==="delAudio"){ return audioDelete(+d.id); }
   if(d.confirm==="delBible"){ const L=d.langDel; BIBLES[L]=null; await DB.del(L); return render(false); }
  }
@@ -1597,6 +1666,7 @@ async function boot(){
   BIBLES[L] = (ok ? await DB.get(L) : null) || await loadBundled(L);
  }
  await audioRefresh();
+ await recLoad();
  render(false);
  flushOutbox();
 }
