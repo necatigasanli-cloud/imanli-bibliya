@@ -49,21 +49,21 @@ input,textarea{font:inherit;color:var(--text)}
 /* ---------- Splash ---------- */
 #splash{--bg:#0a0907;--text:#f7f3ea;--gold:#d6b25e;--gold-deep:#a8843a;position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px));perspective:700px;overflow:hidden;clip-path:circle(150% at 50% 40%);transition:clip-path .9s cubic-bezier(.65,0,.35,1)}
 #splash.out{clip-path:circle(0% at 50% 40%)}
-.sp-glow{position:absolute;width:140vmax;height:140vmax;border-radius:50%;background:radial-gradient(circle,rgba(214,178,94,.18) 0%,rgba(214,178,94,.05) 30%,transparent 55%);animation:glow 3s ease-out 1.3s both}
-.sp-flash{position:absolute;inset:0;background:radial-gradient(circle at 58% 18%,rgba(255,244,214,.34) 0%,rgba(214,178,94,.12) 42%,transparent 75%);opacity:0;animation:flash 1.9s ease-out .2s both;pointer-events:none}
+.sp-glow{position:absolute;width:140vmax;height:140vmax;border-radius:50%;background:radial-gradient(circle,rgba(214,178,94,.18) 0%,rgba(214,178,94,.05) 30%,transparent 55%);animation:glow 1.65s ease-out 0.72s both}
+.sp-flash{position:absolute;inset:0;background:radial-gradient(circle at 58% 18%,rgba(255,244,214,.34) 0%,rgba(214,178,94,.12) 42%,transparent 75%);opacity:0;animation:flash 1.04s ease-out 0.11s both;pointer-events:none}
 .sp-bolts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.sp-title{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,9vw,52px);letter-spacing:.08em;color:var(--gold);margin:0;text-wrap:balance;animation:fwd 1.5s cubic-bezier(.2,.7,.2,1) 1.7s both,spread 2.4s cubic-bezier(.2,.7,.2,1) 1.7s both;text-shadow:0 0 30px rgba(214,178,94,.25)}
-.sp-rule{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:rule 1s ease 2.5s both}
-.sp-group{margin:0;font-family:var(--f-ui);font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--text);animation:fwd 1.2s cubic-bezier(.2,.7,.2,1) 2.7s both}
-.sp-name{margin:0;font-family:var(--f-display);font-size:20px;color:var(--gold);animation:fwd 1.2s cubic-bezier(.2,.7,.2,1) 3.1s both}
-.sp-motto{margin:18px 0 0;max-width:30ch;font-family:var(--f-text);font-style:italic;font-size:17px;line-height:1.6;color:var(--text);opacity:.92;animation:fwd 1.4s cubic-bezier(.2,.7,.2,1) 3.5s both}
+.sp-title{font-family:var(--f-display);font-weight:600;font-size:clamp(30px,9vw,52px);letter-spacing:.08em;color:var(--gold);margin:0;text-wrap:balance;animation:fwd 0.83s cubic-bezier(.2,.7,.2,1) 0.94s both,spread 1.32s cubic-bezier(.2,.7,.2,1) 0.94s both;text-shadow:0 0 30px rgba(214,178,94,.25)}
+.sp-rule{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:rule 0.55s ease 1.38s both}
+.sp-group{margin:0;font-family:var(--f-ui);font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--text);animation:fwd 0.66s cubic-bezier(.2,.7,.2,1) 1.49s both}
+.sp-name{margin:0;font-family:var(--f-display);font-size:20px;color:var(--gold);animation:fwd 0.66s cubic-bezier(.2,.7,.2,1) 1.71s both}
+.sp-motto{margin:18px 0 0;max-width:30ch;font-family:var(--f-text);font-style:italic;font-size:17px;line-height:1.6;color:var(--text);opacity:.92;animation:fwd 0.77s cubic-bezier(.2,.7,.2,1) 1.93s both}
 @keyframes fwd{from{opacity:0;transform:translateZ(-420px);filter:blur(8px)}to{opacity:1;transform:translateZ(0);filter:blur(0)}}
 @keyframes rule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
 @keyframes glow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 @keyframes strike{0%{stroke-dashoffset:1;opacity:1}14%{stroke-dashoffset:0;opacity:1}20%{opacity:.25}28%{opacity:1}42%{opacity:.35}52%{opacity:1}72%{opacity:.5}86%{opacity:.85}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes flash{0%{opacity:0}6%{opacity:1}14%{opacity:.2}24%{opacity:.95}38%{opacity:.15}50%{opacity:.8}100%{opacity:0}}
 @keyframes hit{0%,10%{opacity:0}16%{opacity:1}26%{opacity:.35}36%{opacity:1}60%{opacity:.5}100%{opacity:0}}
-.sp-ver{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font-family:var(--f-ui);font-size:11px;letter-spacing:.2em;color:var(--gold);opacity:.5;animation:fwd 1s ease 3.8s both}
+.sp-ver{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0;font-family:var(--f-ui);font-size:11px;letter-spacing:.2em;color:var(--gold);opacity:.5;animation:fwd 0.55s ease 2.09s both}
 @keyframes spread{from{letter-spacing:.4em}to{letter-spacing:.08em}}
 
 /* ---------- Shell ---------- */
@@ -769,7 +769,6 @@ function renderHome(){
   <div class="tiles">
    <button class="tile" data-go="prayer">${I.pray}<b>${esc(T("prayer"))}</b><span>${esc(T("prayerSub"))}</span></button>
    <button class="tile" data-go="history">${I.clock}<b>${esc(T("history"))}</b><span>${esc(T("historySub"))}</span></button>
-   <button class="tile" data-go="audio">${I.headphones}<b>${esc(T("audio"))}</b><span>${esc(T("audioSub"))}</span></button>
    <button class="tile" data-tab="favs">${I.star}<b>${esc(T("favs"))}</b><span>${S.favs.length} ${esc(T("verses"))}</span></button>
    <button class="tile" data-go="rec" style="grid-column:1/-1">${I.mic}<b>${esc(T("rec"))}</b><span>${esc(T("recSub"))}</span></button>
   </div>
@@ -970,7 +969,6 @@ function renderMore(){
   ${link("way",I.book,WL("title"),WL("sub"))}
   ${link("incil",I.gift,T("gTitle"),T("gShort"))}
   ${link("room",I.live,T("room"),T("roomSub"))}
-  ${link("audio",I.headphones,T("audio"),T("audioSub"))}
   ${link("rec",I.mic,T("rec"),T("recSub"))}
   ${link("prayer",I.pray,T("prayer"),T("prayerSub"))}
   ${link("history",I.clock,T("history"),T("historySub"))}
@@ -1158,7 +1156,7 @@ async function submitReq(f){
 // Compressed recordings are hosted on the repo's GitHub Pages site (CORS-enabled); each book is downloaded once and then plays offline.
 const AUDIO_BASE = "https://necatigasanli-cloud.github.io/imanli-bibliya/";
 const audioName = b => `${String(b+1).padStart(2,"0")}_${BOOKS[b][0]}.opus`;
-const hasAudioBook = b => b>=OT_COUNT;
+const hasAudioBook = b => false; // audio Bible removed
 const nativeAudio = () => { try{ return !!(window.AndroidBridge && AndroidBridge.downloadAudio); }catch(e){ return false; } };
 const AU = { el:new Audio(), book:null, have:{}, prog:{}, blobUrl:null, lastSave:0 };
 AU.el.preload = "metadata";
@@ -1352,6 +1350,30 @@ async function recDelete(id){ await DB.del(id,"rec"); REC.list=REC.list.filter(x
 const PEERJS_URL = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
 const ROOM_PREFIX = "imanli-bibliya-otaq-";
 const ROOM_MAX = 5;
+// Low-latency voice: Opus tuned for speech, small jitter buffer, pre-gathered ICE candidates.
+const sdpFast = sdp => String(sdp).replace(/a=fmtp:(\d+) ([^\r\n]*)/g,(m,pt,par)=>{
+  if(!new RegExp("a=rtpmap:"+pt+" opus","i").test(sdp)) return m;
+  const o={}; par.split(";").forEach(x=>{ const i=x.indexOf("="); if(i>0) o[x.slice(0,i).trim()]=x.slice(i+1).trim(); });
+  Object.assign(o,{minptime:"10",useinbandfec:"1",stereo:"0","sprop-stereo":"0",maxaveragebitrate:"32000",usedtx:"0"});
+  return "a=fmtp:"+pt+" "+Object.entries(o).map(([k,v])=>k+"="+v).join(";");
+});
+const CALL_OPTS = { sdpTransform: sdpFast };
+function tuneRecv(call){
+ try{ const pc=call.peerConnection; if(!pc) return; pc.getReceivers().forEach(r=>{ if(r.track && r.track.kind==="audio"){ try{ r.jitterBufferTarget=0; }catch(e){} try{ r.playoutDelayHint=0; }catch(e){} } }); }catch(e){}
+}
+// Cloudflare TURN credentials come from our own Worker (short-lived); fallbacks stay in ICE below.
+const TURN_API = "https://imanli.necatigasanli.workers.dev";
+let ICE_CF = null, ICE_CF_AT = 0;
+async function loadCfIce(){
+ if(ICE_CF && Date.now()-ICE_CF_AT < 6*3600*1000) return;
+ try{
+  const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 3500);
+  const r = await fetch(TURN_API, {signal: ctl.signal, cache:"no-store"}); clearTimeout(tm);
+  const j = await r.json();
+  if(j && Array.isArray(j.iceServers) && j.iceServers.length){ ICE_CF = j.iceServers; ICE_CF_AT = Date.now(); }
+ }catch(e){}
+}
+const iceList = () => (ICE_CF ? ICE_CF.concat(ICE) : ICE);
 const ICE = [
  {urls:"stun:stun.l.google.com:19302"},
  {urls:"stun:stun1.l.google.com:19302"},
@@ -1421,7 +1443,7 @@ function renderRoom(){
 async function roomPrepare(){
  if(!roomMyName()){ R.err=T("rmNeedName"); render(false); const n=$("#rmName"); if(n) n.focus(); return false; }
  R.st="connecting"; R.err=""; roomUI();
- try{ await loadPeerJS(); }catch(e){ roomFail(T("rmNoNet")); return false; }
+ try{ await Promise.all([loadPeerJS(), loadCfIce()]); }catch(e){ roomFail(T("rmNoNet")); return false; }
  if(R.st!=="connecting") return false;
  try{ R.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
  catch(e){ roomFail(T("rmNoMic")); return false; }
@@ -1436,7 +1458,7 @@ async function roomCreate(){
  R.host=true;
  const attempt = n => {
   const code=String(1000+Math.floor(Math.random()*9000));
-  const p=new Peer(ROOM_PREFIX+code,{config:{iceServers:ICE}});
+  const p=new Peer(ROOM_PREFIX+code,{config:{iceServers:iceList(),iceCandidatePoolSize:4}});
   R.peer=p;
   p.on("open", id=>{ if(R.peer!==p) return; R.code=code; R.myId=id; R.hostId=id; R.people={[id]:{name:roomMyName(),muted:R.muted,host:true}}; R.st="live"; roomUI(); toast(T("rmCreated")); });
   p.on("error", err=>{
@@ -1455,7 +1477,7 @@ async function roomJoin(){
  if(code.length!==4){ R.err=T("rmBadCode"); render(false); return; }
  if(!(await roomPrepare())) return;
  R.host=false; R.code=code;
- const p=new Peer({config:{iceServers:ICE}});
+ const p=new Peer({config:{iceServers:iceList(),iceCandidatePoolSize:4}});
  R.peer=p;
  p.on("open", id=>{
   if(R.peer!==p) return;
@@ -1479,7 +1501,7 @@ function wirePeer(p){
  });
  p.on("call", call=>{
   if(R.peer!==p || !R.stream){ try{ call.close(); }catch(e){} return; }
-  call.answer(R.stream); wireCall(call);
+  call.answer(R.stream,CALL_OPTS); wireCall(call);
  });
  p.on("disconnected", ()=>{ if(R.peer===p && R.st!=="idle"){ try{ p.reconnect(); }catch(e){} } });
 }
@@ -1572,13 +1594,14 @@ function roomOnNavigate(b,c){
 
 function callPeer(id){
  if(!R.peer || !R.stream || R.calls[id]) return;
- try{ const call=R.peer.call(id,R.stream); if(call) wireCall(call); }catch(e){}
+ try{ const call=R.peer.call(id,R.stream,CALL_OPTS); if(call) wireCall(call); }catch(e){}
 }
 function wireCall(call){
  const id=call.peer;
  if(R.calls[id] && R.calls[id]!==call){ try{ R.calls[id].close(); }catch(e){} }
  R.calls[id]=call;
  call.on("stream", s=>{
+  tuneRecv(call);
   let a=document.querySelector(`#roomAudio audio[data-peer="${CSS.escape(id)}"]`);
   if(!a){ a=document.createElement("audio"); a.dataset.peer=id; a.autoplay=true; a.setAttribute("playsinline",""); $("#roomAudio").appendChild(a); }
   a.srcObject=s; const pp=a.play(); if(pp && pp.catch) pp.catch(()=>{});
@@ -1805,7 +1828,7 @@ const idle = ms => new Promise(r=>setTimeout(r,ms));
 async function boot(){
  render();
  // Heavy work (opening the database, parsing the Bibles) waits until the intro has finished, so the lightning animation stays smooth.
- await idle(6400);
+ await idle(3700);
  const ok=await DB.open();
  const order=[S.lang, ...["az","ru","en","tr"].filter(x=>x!==S.lang)];
  for(let i=0;i<order.length;i++){
@@ -1888,14 +1911,14 @@ function splashBolts(){
   }
   if(!canAnim) setTimeout(()=>{ while(svg.firstChild) svg.removeChild(svg.firstChild); }, dur*1000);
  }
- strike(tx+W*.14,.12,.95);
- setTimeout(()=>{ try{ if($("#spBolt")) strike(tx-W*.1,0,.8); }catch(e){} },1000);
+ strike(tx+W*.14,.1,.6);
+ setTimeout(()=>{ try{ if($("#spBolt")) strike(tx-W*.1,0,.55); }catch(e){} },550);
  }catch(e){}
 }
 splashBolts();
 
 boot();
-setTimeout(()=>{ const s=$("#splash"); s.classList.add("out"); setTimeout(()=>s.remove(),1000); }, 5200);
+setTimeout(()=>{ const s=$("#splash"); s.classList.add("out"); setTimeout(()=>s.remove(),700); }, 3000);
 })();
 </script>
 
