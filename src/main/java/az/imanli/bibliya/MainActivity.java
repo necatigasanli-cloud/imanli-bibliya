@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private static final int MIC_CODE = 1;
     private static final int FILE_CODE = 2;
     private WebView web;
+    private android.speech.SpeechRecognizer sr;
     private PermissionRequest pending;
     private ValueCallback<Uri[]> fileCallback;
 
@@ -137,6 +138,105 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void listen(final String lang) {
+            runOnUiThread(() -> {
+                try {
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 3);
+                        speechJs("", "perm");
+                        return;
+                    }
+                    if (!android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
+                        speechJs("", "na");
+                        return;
+                    }
+                    if (sr != null) { try { sr.destroy(); } catch (Exception ignored) { } }
+                    sr = android.speech.SpeechRecognizer.createSpeechRecognizer(MainActivity.this);
+                    sr.setRecognitionListener(new android.speech.RecognitionListener() {
+                        public void onReadyForSpeech(Bundle p) { }
+                        public void onBeginningOfSpeech() { }
+                        public void onRmsChanged(float v) { }
+                        public void onBufferReceived(byte[] b) { }
+                        public void onEndOfSpeech() { }
+                        public void onPartialResults(Bundle p) { }
+                        public void onEvent(int t, Bundle p) { }
+                        public void onError(int e) { speechJs("", "e" + e); }
+                        public void onResults(Bundle r) {
+                            java.util.ArrayList<String> l = r.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                            speechJs(l != null && l.size() > 0 ? l.get(0) : "", "");
+                        }
+                    });
+                    Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang);
+                    i.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+                    sr.startListening(i);
+                } catch (Exception e) {
+                    speechJs("", "x");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void quiet(final boolean on) {
+            runOnUiThread(() -> {
+                try {
+                    android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                    int[] st = {android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM};
+                    for (int s : st) {
+                        try {
+                            am.adjustStreamVolume(s, on ? android.media.AudioManager.ADJUST_MUTE : android.media.AudioManager.ADJUST_UNMUTE, 0);
+                        } catch (Exception ignored) { }
+                    }
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void keepAwake(final boolean on) {
+            runOnUiThread(() -> { try { web.setKeepScreenOn(on); } catch (Exception ignored) { } });
+        }
+
+        @JavascriptInterface
+        public void stopListen() {
+            runOnUiThread(() -> { try { if (sr != null) sr.stopListening(); } catch (Exception ignored) { } });
+        }
+
+        @JavascriptInterface
+        public void callAudio(boolean on) {
+            runOnUiThread(() -> {
+                try {
+                    android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                    if (am == null) return;
+                    if (on) {
+                        setVolumeControlStream(android.media.AudioManager.STREAM_VOICE_CALL);
+                        am.setMode(android.media.AudioManager.MODE_IN_COMMUNICATION);
+                        boolean headset = am.isWiredHeadsetOn() || am.isBluetoothA2dpOn() || am.isBluetoothScoOn();
+                        am.setSpeakerphoneOn(!headset);
+                        int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_VOICE_CALL);
+                        int cur = am.getStreamVolume(android.media.AudioManager.STREAM_VOICE_CALL);
+                        int want = (int) Math.ceil(max * 0.85);
+                        if (cur < want) am.setStreamVolume(android.media.AudioManager.STREAM_VOICE_CALL, want, 0);
+                    } else {
+                        am.setSpeakerphoneOn(false);
+                        am.setMode(android.media.AudioManager.MODE_NORMAL);
+                        setVolumeControlStream(android.media.AudioManager.USE_DEFAULT_STREAM_TYPE);
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public int appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
         public void openUrl(String url) {
             runOnUiThread(() -> {
                 try {
@@ -181,6 +281,11 @@ public class MainActivity extends Activity {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
             fileCallback = null;
         }
+    }
+
+    private void speechJs(String text, String err) {
+        final String js = "window.onSpeech&&window.onSpeech(" + org.json.JSONObject.quote(text) + ",'" + err + "')";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
     // Geri düyməsi: əvvəl tətbiqin öz səhifələrində geri gedir.
