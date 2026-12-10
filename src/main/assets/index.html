@@ -331,6 +331,38 @@ body.has-room.has-player .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-b
   .sp-flash{display:none}
   .v.flash{animation:none}
 }
+
+.izp{--izbg:#fffdf7;--izink:#2b2417;--izgold:#93701f;--izline:#e6dcc0}
+main.izp{background:linear-gradient(#fffdf7,#f7f0de);color:var(--izink);min-height:100vh}
+.izhint{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.izv{border-radius:4px;transition:background .15s}
+.izv.on{background:rgba(214,178,94,.38);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.izsel{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:30;padding:0 12px 10px}
+.izsel .izc{background:#fbf7ec;color:#2b2417;border:1px solid #d9c694;border-radius:18px;padding:14px;box-shadow:0 -6px 26px rgba(60,45,20,.28)}
+.izh{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.izx{font-size:22px;line-height:1;width:32px;height:32px;color:#776c58}
+.izref{font-family:var(--f-display);color:#93701f;font-weight:700;font-size:20px;margin:6px 0 4px}
+.iztx{font-family:var(--f-text);font-size:15px;line-height:1.55;color:#4a4130}
+.izbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.izb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;border:1px solid #e0d5b5;background:#fffdf7;color:#2b2417}
+.izb .ic{font-size:20px;color:#93701f}.izb b{font-size:15px}.izb i{font-style:normal;font-size:11px;color:#776c58}
+.izpick{display:flex;gap:8px;margin-top:10px}.izpick button{flex:1;padding:10px;border-radius:12px;background:#93701f;color:#fffaf0;font-weight:600}
+.iztabs{display:flex;gap:8px;margin:4px 0 14px}.iztabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--izline);background:#fffdf7;color:#776c58;font-weight:600}
+.iztabs button[aria-pressed="true"]{background:#93701f;color:#fffaf0;border-color:#93701f}
+.izgrp{margin:18px 2px 8px;font-family:var(--f-display);color:#93701f;font-size:15px;letter-spacing:.04em}
+.izcard{background:#fffdf7;border:1px solid var(--izline);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(110,85,30,.08)}
+.izdt{font-size:12px;color:#8a7d62;margin-bottom:8px}
+.iznote{margin-top:10px;padding:10px 12px;border-left:3px solid #c9a24d;background:#faf3de;border-radius:0 10px 10px 0;font-size:15px;line-height:1.6;color:#3a3020}
+.izacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.izacts button{padding:7px 12px;border-radius:10px;border:1px solid var(--izline);background:#fffdf7;color:#5a4d34;font-size:13px}
+.izacts .warn{color:#b9483a;border-color:rgba(185,72,58,.4)}
+.izlink{margin-top:10px;padding:8px 12px;border-radius:10px;border:1px solid #c9a24d;background:#faf3de;color:#7a5a14;font-weight:600}.izlink.warn{color:#b9483a;border-color:rgba(185,72,58,.4);background:#fff}
+.izempty{text-align:center;color:#776c58;padding:40px 20px;line-height:1.6}
+.iznta{width:100%;box-sizing:border-box;margin:4px 0 12px;padding:14px;border-radius:14px;border:1px solid #d9c694;background:#fffdf7;color:#2b2417;font-family:var(--f-text);font-size:16px;line-height:1.6}
+.izbtn{padding:12px 16px;border-radius:12px;border:1px solid #c9a24d;background:#fffdf7;color:#7a5a14;font-weight:600}.izbtn.gold{background:#93701f;color:#fffaf0;border-color:#93701f}
+.izrec{display:flex;align-items:center;gap:12px}.izrec .rd{width:12px;height:12px;border-radius:50%;background:#d23c2c;animation:izp 1s infinite}@keyframes izp{50%{opacity:.3}}
+
+.pav{display:block;width:104px;height:104px;border-radius:50%;margin:4px auto 0;object-fit:cover;border:3px solid #c9a24d;box-shadow:0 4px 16px rgba(110,85,30,.25)}
+.pini{display:flex;align-items:center;justify-content:center;background:#faf3de;color:#93701f;font-family:var(--f-display);font-size:44px;font-weight:700}
 </style>
 
 <div id="splash" aria-label="İMANLI BİBLİYA">
@@ -609,7 +641,7 @@ const TR_NAMES = ["Yaratılış", "Mısır'dan Çıkış", "Levililer", "Çölde
 
 const DB = {
  db:null,
- open(){ return new Promise(res=>{ try{ const r=indexedDB.open("imanli",3); r.onupgradeneeded=()=>{ const d=r.result; ["bibles","audio","rec"].forEach(n=>{ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess=()=>{this.db=r.result;res(true)}; r.onerror=()=>res(false); }catch(e){ res(false); } }); },
+ open(){ return new Promise(res=>{ try{ const r=indexedDB.open("imanli",4); r.onupgradeneeded=()=>{ const d=r.result; ["bibles","audio","rec","iz"].forEach(n=>{ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess=()=>{this.db=r.result;res(true)}; r.onerror=()=>res(false); }catch(e){ res(false); } }); },
  tx(mode,st){ return this.db.transaction(st,mode).objectStore(st); },
  get(k,st="bibles"){ return new Promise(res=>{ if(!this.db) return res(null); try{ const q=this.tx("readonly",st).get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null);}catch(e){res(null)} }); },
  all(st){ return new Promise(res=>{ if(!this.db) return res([]); try{ const q=this.tx("readonly",st).getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res([]);}catch(e){res([])} }); },
@@ -939,6 +971,7 @@ function openLesson(si,li){
 function renderWay(){
   return topbar(esc(WL("title")),{back:true}) + `<main class="page"><div>
   <div style="margin:4px 0 18px;padding:18px 16px;text-align:center;background:#15110b;border:1px solid #d6b25e;border-radius:16px;box-shadow:0 4px 18px rgba(214,178,94,.18)"><div style="color:#d6b25e;font-size:20px;margin-bottom:8px">✦</div><p style="margin:0;color:#fff;font-weight:700;font-size:16px;line-height:1.55">${esc(WL("note"))}</p></div>
+  <button class="list-link" data-go="iz" style="border-color:var(--gold)"><span style="color:var(--gold);width:26px;height:26px;flex:none">✦</span><span class="t"><b>${esc(IZL("title"))}</b><span>${esc(IZL("sub"))} · ${IZ.list.length} ${esc(IZL("notes"))}</span></span>${I.chev}</button>
   ${WAY.map((x,i)=>{ const d=x.L.filter((_,j)=>wayDone(i,j)).length; return `<button class="list-link" data-way="${i}">${I.book}<span class="t"><b>${esc(wayName(i))}</b><span>${esc(wayDesc(i))} · ${d}/${x.L.length}</span></span>${I.chev}</button>`; }).join("")}
  </div></main>`;
 }
@@ -952,19 +985,286 @@ function renderWayLesson(){
  const i=view.s, j=view.l, les=WAY[i].L[j], L=S.lang;
  const parts=wayRefs(les[1]).map(r=>{
   const cv=chapterVerses(L,r.b,r.c).list.filter(([v])=>!r.a||(v>=r.a&&v<=r.z));
-  const body=cv.length?`<div class="lord">${cv.map(([v,t])=>`<sup>${v}</sup>${esc(t)} `).join("")}</div>`:`<p class="muted">${esc(T("noText"))}</p>`;
+  const body=izVerses(r,i,j);
   return `<section class="card" style="margin-bottom:14px"><div class="label" style="margin-bottom:8px">${esc(wayLabel(r))}</div>${body}
 </section>`;
  }).join("") + wayQ();
  const dn=wayDone(i,j), last=j>=WAY[i].L.length-1;
+ const izs=(IZ.sel&&IZ.sel.w&&IZ.sel.w[0]===i&&IZ.sel.w[1]===j)?izSelCard():"";
  const ban = wayBanOff ? "" : `<div class="card" style="position:relative;margin-bottom:14px;padding-right:44px;border:1px solid var(--gold)"><button data-wban="1" aria-label="Close" style="position:absolute;top:6px;right:6px;width:34px;height:34px;font-size:22px;line-height:1">×</button>
   <p style="margin:0 0 8px;font-weight:700;line-height:1.5">${esc(WL("ban1"))}</p><p style="margin:0;line-height:1.5">${esc(WL("ban2"))}</p></div>`;
- return topbar(`${j+1}. ${esc(wayTitle(les))}`,{back:true}) + `<main class="page"><div>${ban}${parts}
+ return topbar(`${j+1}. ${esc(wayTitle(les))}`,{back:true}) + `<main class="page"${izs?' style="padding-bottom:300px"':""}><div>${ban}<p class="izhint">✎ ${esc(IZL("hint"))}</p>${parts}
   <button class="btn" data-wdone="${i}.${j}">${esc(dn?WL("undo"):WL("done"))}</button>
   <div class="pager" style="margin-top:14px"><button data-lesson="${i}.${j-1}" ${j>0?"":"disabled"}>${I.left}${esc(T("prev"))}</button><button data-lesson="${i}.${j+1}" ${last?"disabled":""}>${esc(T("next"))}${I.right}</button></div>
- </div></main>`;
+ </div></main>${izs}`;
 }
 
+
+/* ===== Kəlamdan İzlər (Rəbbin Yolu qeydləri) ===== */
+const IZS={
+ title:["Kəlamdan İzlər","Следы в Слове","Traces from the Word","Kelamdan İzler"],
+ sub:["Ayələr üzrə qeydlərin, səsli yazıların","Ваши заметки и голосовые записи по стихам","Your notes and voice recordings on verses","Ayetler üzerine notların ve ses kayıtların"],
+ hint:["Ayəyə toxun — qeyd yaz, səs yaz və ya paylaş","Коснитесь стиха — заметка, голос или поделиться","Tap a verse to write, record or share","Ayete dokun — not yaz, ses kaydet veya paylaş"],
+ sel:["Ayə seçimi","Выбор стиха","Verse selection","Ayet seçimi"],
+ write:["Yaz","Написать","Write","Yaz"], wsub:["Mətn qeydi","Текст","Text note","Metin notu"],
+ voice:["Səs yaz","Голос","Record","Ses kaydet"], vsub:["Səsli qeyd","Голосовая","Voice note","Sesli not"],
+ share:["Paylaş","Поделиться","Share","Paylaş"], ssub:["Ayə + qeyd","Стих + заметка","Verse + note","Ayet + not"],
+ asText:["Mətn kimi","Текстом","As text","Metin"], asImg:["Şəkil kimi","Картинкой","As image","Resim"],
+ clear:["Seçimi ləğv et","Снять выбор","Clear selection","Seçimi kaldır"],
+ jour:["Qeydlər jurnalı","Журнал заметок","Notes journal","Not defteri"],
+ byDate:["Tarixə görə","По дате","By date","Tarihe göre"], byVerse:["Ayəyə görə","По стиху","By verse","Ayete göre"],
+ empty:["Hələ qeyd yoxdur. Dərsdə bir ayəyə toxun və yazmağa başla.","Заметок пока нет. Коснитесь стиха в уроке и начните писать.","No notes yet. Tap a verse in a lesson and start writing.","Henüz not yok. Derste bir ayete dokun ve yazmaya başla."],
+ ph:["Düşüncələrini, öyrəndiklərini yaz…","Запишите мысли и то, чему научились…","Write your thoughts and what you learned…","Düşüncelerini ve öğrendiklerini yaz…"],
+ save:["Saxla","Сохранить","Save","Kaydet"], cancel:["Ləğv et","Отмена","Cancel","İptal"],
+ rec:["● Səs yaz","● Записать","● Record","● Kaydet"], stop:["■ Dayandır","■ Стоп","■ Stop","■ Durdur"],
+ delVoice:["Səsi sil","Удалить голос","Delete voice","Sesi sil"], edit:["Redaktə","Изменить","Edit","Düzenle"], del:["Sil","Удалить","Delete","Sil"],
+ play:["▶ Dinlə","▶ Слушать","▶ Play","▶ Dinle"], goL:["Dərsə get","К уроку","Open lesson","Derse git"],
+ saved:["Saxlandı ✓","Сохранено ✓","Saved ✓","Kaydedildi ✓"], nothing:["Yazı və ya səs əlavə et","Добавьте текст или голос","Add a note or voice","Not veya ses ekle"],
+ imgSaved:["Şəkil Yükləmələr qovluğuna saxlandı","Картинка сохранена в Загрузки","Image saved to Downloads","Resim İndirilenler'e kaydedildi"],
+ imgFail:["Şəkil hazırlanmadı","Не удалось создать картинку","Could not create image","Resim oluşturulamadı"],
+ tooMany:["Paylaşmaq üçün ən çox 12 ayə seçin","Выберите не более 12 стихов","Select at most 12 verses","En fazla 12 ayet seç"],
+ micNo:["Mikrofon icazəsi yoxdur","Нет доступа к микрофону","No microphone access","Mikrofon izni yok"],
+ busy:["Səs otağı və ya digər yazı açıqdır","Занято: комната или другая запись","Busy: room or other recording","Meşgul: oda veya başka kayıt"],
+ notes:["qeyd","заметок","notes","not"]
+};
+const IZL=k=>{ const a=IZS[k]; if(!a) return k; const i=({az:0,ru:1,en:2,tr:3})[S.lang]; return a[i]||a[0]; };
+const IZ={list:[],sel:null,draft:null,tab:"date",cur:null,url:null,pick:false,r:{on:false,mr:null,stream:null,chunks:[],t0:0,tick:null}};
+async function izLoad(){ const a=await DB.all("iz"); IZ.list=(a||[]).filter(x=>x&&x.id).sort((x,y)=>(y.u||y.id)-(x.u||x.id)); }
+function izRef(b,c,vs){ vs=[...vs].sort((x,y)=>x-y); return `${bookName(b,S.lang)} ${c}:${vs.length>1?(vs[vs.length-1]-vs[0]===vs.length-1?vs[0]+"–"+vs[vs.length-1]:vs.join(",")):vs[0]}`; }
+function izTxt(b,c,vs,L){ L=L||S.lang; return [...vs].sort((x,y)=>x-y).map(v=>verseText(L,b,c,v)||"").filter(Boolean).join(" "); }
+function izSelData(){ const s=IZ.sel; if(!s||!s.vs.size) return null; const vs=[...s.vs].sort((x,y)=>x-y); return {w:s.w,b:s.b,c:s.c,vs,txt:izTxt(s.b,s.c,vs),ref:izRef(s.b,s.c,vs)}; }
+function izVerses(r,si,li){
+ const cv=chapterVerses(S.lang,r.b,r.c).list.filter(([v])=>!r.a||(v>=r.a&&v<=r.z));
+ if(!cv.length) return `<p class="muted">${esc(T("noText"))}</p>`;
+ const s=IZ.sel;
+ return `<div class="lord">${cv.map(([v,t])=>{ const on=s&&s.b===r.b&&s.c===r.c&&s.w&&s.w[0]===si&&s.w[1]===li&&s.vs.has(v); return `<span class="izv${on?" on":""}" data-izv="${r.b}.${r.c}.${v}.${si}.${li}"><sup>${v}</sup>${esc(t)} </span>`; }).join("")}</div>`;
+}
+function izSelCard(){
+ const d=izSelData(); if(!d) return "";
+ const bt=(a,ic,t,s)=>`<button class="izb" data-iz="${a}"><span class="ic">${ic}</span><b>${esc(t)}</b><i>${esc(s)}</i></button>`;
+ return `<div class="izsel izp"><div class="izc"><div class="izh">📖 ${esc(IZL("sel"))} <button class="izx" data-iz="clr" aria-label="${esc(IZL("clear"))}">×</button></div>
+  <div class="izref">${esc(d.ref)}</div><div class="iztx">${esc(d.txt.length>260?d.txt.slice(0,260)+"…":d.txt)}</div>
+  <div class="izbs">${bt("new","✎",IZL("write"),IZL("wsub"))}${bt("newvoice","🎙",IZL("voice"),IZL("vsub"))}${bt("shr","⤴",IZL("share"),IZL("ssub"))}</div>
+  ${IZ.pick?`<div class="izpick"><button data-iz="shtxt">${esc(IZL("asText"))}</button><button data-iz="shimg">${esc(IZL("asImg"))}</button></div>`:""}</div></div>`;
+}
+function izDate(t){ try{ return new Date(t).toLocaleDateString(({az:"az-AZ",ru:"ru-RU",en:"en-GB",tr:"tr-TR"})[S.lang],{day:"numeric",month:"long",year:"numeric"}); }catch(e){ return new Date(t).toISOString().slice(0,10); } }
+function izCard(x){
+ const L=x.lang||S.lang, txt=izTxt(x.b,x.c,x.vs,L)||x.txt||"", ref=izRef(x.b,x.c,x.vs), cur=IZ.cur===x.id;
+ return `<div class="izcard"><div class="izref">${esc(ref)}</div><div class="izdt">${esc(izDate(x.u||x.id))}</div>
+  <div class="iztx">${esc(txt)}</div>${x.note?`<div class="iznote">${esc(x.note).replace(/\n/g,"<br>")}</div>`:""}
+  ${x.aud?(cur&&IZ.url?`<audio id="izAudio" controls autoplay src="${IZ.url}" style="width:100%;margin-top:10px"></audio>`:`<button class="izlink" data-iz="play" data-id="${x.id}">${esc(IZL("play"))} · ${fmtT(x.aud.dur)}</button>`):""}
+  ${IZ.shareRow===x.id?`<div class="izpick"><button data-iz="rtxt" data-id="${x.id}">${esc(IZL("asText"))}</button><button data-iz="rimg" data-id="${x.id}">${esc(IZL("asImg"))}</button></div>`:""}<div class="izacts">${x.w?`<button data-iz="lesson" data-id="${x.id}">${esc(IZL("goL"))}</button>`:""}<button data-iz="edit" data-id="${x.id}">${esc(IZL("edit"))}</button><button data-iz="shrow" data-id="${x.id}">${esc(IZL("share"))}</button><button class="warn" data-iz="del" data-id="${x.id}">${esc(IZL("del"))}</button></div></div>`;
+}
+function renderIz(){
+ let body;
+ if(!IZ.list.length) body=`<p class="izempty">${esc(IZL("empty"))}</p>`;
+ else if(IZ.tab==="date"){ let last=""; body=[...IZ.list].sort((a,b)=>(b.u||b.id)-(a.u||a.id)).map(x=>{ const k=izDate(x.u||x.id); const h=k!==last?`<div class="izgrp">${esc(k)}</div>`:""; last=k; return h+izCard(x); }).join(""); }
+ else { let last=""; body=[...IZ.list].sort((a,b)=>a.b-b.b||a.c-b.c||a.vs[0]-b.vs[0]).map(x=>{ const k=bookName(x.b,S.lang)+" "+x.c; const h=k!==last?`<div class="izgrp">${esc(k)}</div>`:""; last=k; return h+izCard(x); }).join(""); }
+ return topbar(esc(IZL("title")),{back:true})+`<main class="page izp"><div>
+  <div class="iztabs"><button data-iz="tab" data-t="date" aria-pressed="${IZ.tab==="date"}">${esc(IZL("byDate"))}</button><button data-iz="tab" data-t="verse" aria-pressed="${IZ.tab==="verse"}">${esc(IZL("byVerse"))}</button></div>${body}</div></main>`;
+}
+function renderIzEdit(){
+ const d=IZ.draft; if(!d) return renderIz();
+ const ref=izRef(d.b,d.c,d.vs), txt=izTxt(d.b,d.c,d.vs,d.lang)||d.txt||"";
+ const r=IZ.r;
+ let vo;
+ if(r.on) vo=`<div class="izrec"><span class="rd"></span><b id="izT">0:00</b><button class="izbtn" data-iz="rstop">${esc(IZL("stop"))}</button></div>`;
+ else if(d.aud) vo=`<audio id="izAudio" controls src="${d.url||""}" style="width:100%"></audio><button class="izlink warn" data-iz="rdel">${esc(IZL("delVoice"))}</button>`;
+ else vo=`<button class="izbtn" data-iz="rstart">${esc(IZL("rec"))}</button>`;
+ return topbar(esc(IZL("title")),{back:true})+`<main class="page izp"><div>
+  <div class="izcard"><div class="izref">${esc(ref)}</div><div class="iztx">${esc(txt)}</div></div>
+  <textarea id="izNote" class="iznta" placeholder="${esc(IZL("ph"))}" rows="7">${esc(d.note||"")}</textarea>
+  <div class="izcard">${vo}</div>
+  <div style="display:flex;gap:10px;margin-top:6px"><button class="izbtn gold" style="flex:1" data-iz="save">${esc(IZL("save"))}</button><button class="izbtn" data-iz="cancel">${esc(IZL("cancel"))}</button></div></div></main>`;
+}
+function izNew(voice){
+ const d=izSelData(); if(!d) return;
+ IZ.draft={id:0,w:d.w,b:d.b,c:d.c,vs:d.vs,txt:d.txt,lang:S.lang,note:"",aud:null,url:null};
+ go({name:"izEdit"}); if(voice) setTimeout(izRecStart,50);
+}
+async function izEditId(id){ const x=IZ.list.find(q=>q.id===id); if(!x) return;
+ if(x.aud&&!x.aud.blob){ toast(AL("dl")); const b=await accFetchAudio(x); if(!b){ toast(AL("dlFail")); return; } } IZ.draft=Object.assign({},x,{aud:x.aud||null,url:x.aud?URL.createObjectURL(x.aud.blob):null}); go({name:"izEdit"}); }
+function izGrab(){ const n=$("#izNote"); if(n&&IZ.draft) IZ.draft.note=n.value; }
+async function izRecStart(){
+ const r=IZ.r; if(r.on||!IZ.draft) return;
+ if(REC.on||R.st==="live"||R.st==="connecting"){ toast(IZL("busy")); return; }
+ if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(T("recNoSupport")); return; }
+ try{ if(AU&&AU.el) AU.el.pause(); }catch(e){}
+ izGrab();
+ try{ r.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}); }catch(e){ toast(IZL("micNo")); return; }
+ const mime=recMime(); try{ r.mr=new MediaRecorder(r.stream,mime?{mimeType:mime}:undefined); }catch(e){ izRecRelease(); toast(T("recNoSupport")); return; }
+ r.chunks=[]; r.mr.ondataavailable=ev=>{ if(ev.data&&ev.data.size) r.chunks.push(ev.data); };
+ r.mr.onstop=izRecFinish; r.mr.start(1000); r.on=true; r.t0=Date.now();
+ r.tick=setInterval(()=>{ const e=$("#izT"); if(e) e.textContent=fmtT((Date.now()-r.t0)/1000); },500);
+ if(view.name==="izEdit") render(false);
+}
+function izRecRelease(){ const r=IZ.r; try{ if(r.stream) r.stream.getTracks().forEach(t=>t.stop()); }catch(e){} r.stream=null; r.mr=null; clearInterval(r.tick); r.on=false; }
+function izRecStop(){ const r=IZ.r; try{ if(r.mr&&r.mr.state!=="inactive") r.mr.stop(); else { izRecRelease(); render(false); } }catch(e){ izRecRelease(); render(false); } }
+function izRecFinish(){
+ const r=IZ.r, dur=(Date.now()-r.t0)/1000, type=(r.mr&&r.mr.mimeType)||"audio/webm", chunks=r.chunks; izRecRelease();
+ if(IZ.draft&&dur>=1&&chunks.length){ const blob=new Blob(chunks,{type}); if(IZ.draft.url) try{ URL.revokeObjectURL(IZ.draft.url); }catch(e){} IZ.draft.aud={blob,type,dur}; IZ.draft.url=URL.createObjectURL(blob); }
+ if(view.name==="izEdit") render(false);
+}
+async function izSave(){
+ izGrab(); const d=IZ.draft; if(!d) return;
+ if(IZ.r.on){ toast(IZL("stop")); return; }
+ if(!(d.note||"").trim()&&!d.aud){ toast(IZL("nothing")); return; }
+ const now=Date.now(), rec={id:d.id||now,w:d.w||null,b:d.b,c:d.c,vs:d.vs,txt:d.txt,lang:d.lang,note:(d.note||"").trim(),aud:d.aud||null,t:d.t||now,u:now};
+ const ok=await DB.put(rec.id,rec,"iz"); if(!ok){ toast(T("recFail")); return; }
+ const i=IZ.list.findIndex(q=>q.id===rec.id); if(i>=0) IZ.list[i]=rec; else IZ.list.unshift(rec);
+ IZ.draft=null; IZ.sel=null; toast(IZL("saved")); back(); accSync();
+}
+function izCancel(){ izRecRelease(); IZ.draft=null; back(); }
+async function izDel(id){ await DB.del(id,"iz"); accDelRemote(id); IZ.list=IZ.list.filter(x=>x.id!==id); if(IZ.cur===id){ IZ.cur=null; if(IZ.url) try{ URL.revokeObjectURL(IZ.url); }catch(e){} IZ.url=null; } render(false); }
+async function izPlay(id){ const x=IZ.list.find(q=>q.id===id); if(!x||!x.aud) return;
+ if(!x.aud.blob){ toast(AL("dl")); const b=await accFetchAudio(x); if(!b){ toast(AL("dlFail")); return; } } try{ if(AU&&AU.el) AU.el.pause(); }catch(e){} if(IZ.url) try{ URL.revokeObjectURL(IZ.url); }catch(e){} IZ.cur=id; IZ.url=URL.createObjectURL(x.aud.blob); render(false); }
+function izShareData(x){ const L=x.lang||S.lang; return {ref:izRef(x.b,x.c,x.vs),txt:izTxt(x.b,x.c,x.vs,L)||x.txt||"",note:x.note||"",n:x.vs.length}; }
+function izShareText(x){ const s=izShareData(x); if(s.n>12){ toast(IZL("tooMany")); return; } shareText(`“${s.txt}”\n— ${s.ref}${s.note?`\n\n✍ ${s.note}`:""}\n\nİMANLI BİBLİYA`); }
+function izWrap(ctx,text,maxW){ const words=String(text).split(/\s+/),lines=[]; let cur=""; words.forEach(w=>{ const t=cur?cur+" "+w:w; if(ctx.measureText(t).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=t; }); if(cur) lines.push(cur); return lines; }
+async function izShareImage(x){
+ const s=izShareData(x); if(s.n>12){ toast(IZL("tooMany")); return; }
+ try{
+  const W=1080, cv=document.createElement("canvas"), ctx=cv.getContext("2d");
+  const serif='"Noto Serif",Georgia,"Times New Roman",serif';
+  const measure=(fs,t,w)=>{ ctx.font=`${fs}px ${serif}`; return izWrap(ctx,t,w); };
+  const mw=W-240; let fs=52, vl=measure(fs,"“"+s.txt+"”",mw); while(vl.length*fs*1.5>760&&fs>28){ fs-=4; vl=measure(fs,"“"+s.txt+"”",mw); }
+  const nl=s.note?measure(34,s.note,mw).slice(0,8):[];
+  const H=Math.max(1350,260+vl.length*fs*1.5+(nl.length?90+nl.length*50:0)+260);
+  cv.width=W; cv.height=H;
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#fffdf7"); g.addColorStop(1,"#f5edd9"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle="#b8913e"; ctx.lineWidth=4; ctx.strokeRect(40,40,W-80,H-80); ctx.lineWidth=1.5; ctx.strokeRect(58,58,W-116,H-116);
+  ctx.textAlign="center"; ctx.fillStyle="#b8913e"; ctx.font=`60px ${serif}`; ctx.fillText("✦",W/2,170);
+  let y=270; ctx.fillStyle="#2b2417"; ctx.font=`${fs}px ${serif}`; vl.forEach(l=>{ ctx.fillText(l,W/2,y); y+=fs*1.5; });
+  y+=30; ctx.fillStyle="#93701f"; ctx.font=`bold 44px ${serif}`; ctx.fillText("— "+s.ref,W/2,y); y+=40;
+  if(nl.length){ ctx.strokeStyle="#d9c694"; ctx.beginPath(); ctx.moveTo(W/2-120,y+20); ctx.lineTo(W/2+120,y+20); ctx.stroke(); y+=80; ctx.fillStyle="#5a4d34"; ctx.font=`italic 34px ${serif}`; nl.forEach(l=>{ ctx.fillText(l,W/2,y); y+=50; }); }
+  ctx.fillStyle="#93701f"; ctx.font=`bold 34px ${serif}`; ctx.fillText("İMANLI BİBLİYA",W/2,H-110);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png")); if(!blob) throw 0;
+  const name=`Imanli-iz-${Date.now()}.png`;
+  try{ const f=new File([blob],name,{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+  if(window.AndroidBridge&&AndroidBridge.saveAudio){ const b64=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(",")[1]||""); fr.onerror=rej; fr.readAsDataURL(blob); }); const ok=AndroidBridge.saveAudio(name,"image/png",b64); toast(ok?IZL("imgSaved"):IZL("imgFail")); return; }
+  const u=URL.createObjectURL(blob), a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast(IZL("imgSaved"));
+ }catch(e){ toast(IZL("imgFail")); }
+}
+document.addEventListener("click",e=>{
+ const s=e.target.closest(".izv"); if(!s) return;
+ const [b,c,v,si,li]=s.dataset.izv.split(".").map(Number); const cur=IZ.sel;
+ if(!cur||cur.b!==b||cur.c!==c||!cur.w||cur.w[0]!==si||cur.w[1]!==li) IZ.sel={w:[si,li],b,c,vs:new Set([v])}; else { cur.vs.has(v)?cur.vs.delete(v):cur.vs.add(v); if(!cur.vs.size) IZ.sel=null; }
+ IZ.pick=false; render(false);
+});
+function izAct(d,btn){
+ const a=d.iz;
+ if(a==="new") return izNew(false);
+ if(a==="newvoice") return izNew(true);
+ if(a==="clr"){ IZ.sel=null; IZ.pick=false; return render(false); }
+ if(a==="shr"){ const x=izSelData(); if(x&&x.vs.length>12){ toast(IZL("tooMany")); return; } IZ.pick=!IZ.pick; return render(false); }
+ if(a==="shtxt"){ const x=izSelData(); if(x) izShareText(Object.assign({lang:S.lang},x)); IZ.pick=false; return render(false); }
+ if(a==="shimg"){ const x=izSelData(); if(x) izShareImage(Object.assign({lang:S.lang},x)); IZ.pick=false; return render(false); }
+ if(a==="tab"){ IZ.tab=d.t; return render(false); }
+ if(a==="edit") return izEditId(+d.id);
+ if(a==="del"){ if(armed("izdel"+d.id,btn)) izDel(+d.id); return; }
+ if(a==="rtxt"||a==="rimg"){ const x=IZ.list.find(q=>q.id===+d.id); IZ.shareRow=null; render(false); if(x) return a==="rtxt"?izShareText(x):izShareImage(x); return; }
+ if(a==="play") return izPlay(+d.id);
+ if(a==="shrow"){ IZ.shareRow=(IZ.shareRow===+d.id)?null:+d.id; return render(false); }
+ if(a==="lesson"){ const x=IZ.list.find(q=>q.id===+d.id); if(x&&x.w) return openLesson(x.w[0],x.w[1]); return; }
+ if(a==="rstart") return izRecStart();
+ if(a==="rstop") return izRecStop();
+ if(a==="rdel"){ if(IZ.draft){ if(IZ.draft.url) try{ URL.revokeObjectURL(IZ.draft.url); }catch(e){} IZ.draft.aud=null; IZ.draft.url=null; izGrab(); render(false); } return; }
+ if(a==="save") return izSave();
+ if(a==="cancel") return izCancel();
+}
+
+/* ===== Hesab (Google ilə könüllü giriş), Profil, Sinxron ===== */
+const GCID="181661240830-peo2q32002oo47ocbdmmr2kms9d7e7en.apps.googleusercontent.com";
+const FBKEY="AIzaSyCkp0PxXTM40fZGEqvYaYIiqRwnFbbkQqI";
+const WKR="https://imanli.necatigasanli.workers.dev";
+const AS={
+ prof:["Profil","Профиль","Profile","Profil"],
+ profSub:["Google hesabı, ad və şəkil","Аккаунт Google, имя и фото","Google account, name and photo","Google hesabı, ad ve fotoğraf"],
+ intro:["Google ilə daxil ol (məcburi deyil). Qeydlərin və səsli yazıların hesabda saxlanır. Telefon itsə belə, daxil olanda geri qayıdır.","Войдите через Google (необязательно). Ваши заметки и голосовые записи сохранятся в аккаунте и вернутся после входа даже на новом телефоне.","Sign in with Google (optional). Your notes and voice recordings are kept in your account and come back when you sign in, even on a new phone.","Google ile giriş yap (zorunlu değil). Notların ve sesli kayıtların hesapta saklanır, telefon kaybolsa bile girişte geri gelir."],
+ in:["Google ilə daxil ol","Войти через Google","Sign in with Google","Google ile giriş yap"],
+ out:["Hesabdan çıx","Выйти","Sign out","Çıkış yap"],
+ name:["Ad","Имя","Name","Ad"], nameHint:["Canlı otaqda bu ad görünür","Это имя видно в живой комнате","This name is shown in the live room","Bu ad canlı odada görünür"],
+ syncing:["Sinxron edilir…","Синхронизация…","Syncing…","Senkronize ediliyor…"], synced:["Hesabda saxlanıb ✓","Сохранено в аккаунте ✓","Saved to your account ✓","Hesapta kaydedildi ✓"],
+ okIn:["Daxil oldun ✓","Вы вошли ✓","Signed in ✓","Giriş yapıldı ✓"], failIn:["Daxil olmaq alınmadı","Не удалось войти","Sign-in failed","Giriş başarısız"],
+ onlyApp:["Google girişi yalnız tətbiqdə işləyir","Вход через Google работает только в приложении","Google sign-in works only in the app","Google girişi yalnızca uygulamada çalışır"],
+ saved2:["Ad saxlandı","Имя сохранено","Name saved","Ad kaydedildi"], dl:["Səs yüklənir…","Загрузка голоса…","Loading voice…","Ses yükleniyor…"],
+ dlFail:["Səs yüklənmədi","Не удалось загрузить голос","Could not load voice","Ses yüklenemedi"]
+};
+const AL=k=>{ const a=AS[k]; const i=({az:0,ru:1,en:2,tr:3})[S.lang]; return a?(a[i]||a[0]):k; };
+const ACC={ u:null, busy:false, st:"" };
+try{ ACC.u=JSON.parse(localStorage.getItem("imanli.acc")||"null"); }catch(e){}
+const accSave=()=>{ try{ if(ACC.u) localStorage.setItem("imanli.acc",JSON.stringify(ACC.u)); else localStorage.removeItem("imanli.acc"); }catch(e){} };
+const profName=()=>ACC.u?String(ACC.u.name||"").trim():"";
+const cleanPhoto=u=>{ u=String(u||""); return /^https:\/\/[a-z0-9.-]*googleusercontent\.com\/[\w\-\/=.%~+:,]{1,300}$/i.test(u)?u:""; };
+async function accToken(){
+ const u=ACC.u; if(!u) return null;
+ if(u.exp&&Date.now()<u.exp-60000) return u.idToken;
+ try{
+  const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBKEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(u.refresh)});
+  if(!r.ok) return null; const j=await r.json();
+  u.idToken=j.id_token; u.refresh=j.refresh_token||u.refresh; u.exp=Date.now()+(+j.expires_in||3600)*1000; accSave(); return u.idToken;
+ }catch(e){ return null; }
+}
+function accSignIn(){
+ if(ACC.busy) return;
+ if(!(window.AndroidBridge&&AndroidBridge.googleSignIn)){ toast(AL("onlyApp")); return; }
+ ACC.busy=true; render(false);
+ try{ AndroidBridge.googleSignIn(GCID); }catch(e){ ACC.busy=false; toast(AL("failIn")); render(false); }
+}
+window.onGoogleSignIn=async function(idTok,err){
+ if(!idTok){ ACC.busy=false; toast(AL("failIn")); render(false); return; }
+ try{
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key="+FBKEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postBody:"id_token="+idTok+"&providerId=google.com",requestUri:"http://localhost",returnIdpCredential:true,returnSecureToken:true})});
+  if(!r.ok) throw new Error(r.status); const j=await r.json();
+  ACC.u={uid:j.localId,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000,name:j.displayName||"",photo:cleanPhoto(j.photoUrl)};
+  // əvvəl hesabdakı profil varsa onu götür
+  try{ const pr=await fetch(FB.db+"/users/"+j.localId+"/profile.json?auth="+encodeURIComponent(j.idToken)); if(pr.ok){ const p=await pr.json(); if(p&&p.name) ACC.u.name=String(p.name).slice(0,30); } }catch(e){}
+  ACC.u.name=String(ACC.u.name||"").slice(0,30);
+  accSave(); accPutProfile(); toast(AL("okIn")); ACC.busy=false; render(false); accSync();
+ }catch(e){ ACC.busy=false; toast(AL("failIn")); render(false); }
+};
+function accOut(){ ACC.u=null; accSave(); render(false); }
+async function accPutProfile(){ const t=await accToken(); if(!t||!ACC.u) return; try{ await fetch(FB.db+"/users/"+ACC.u.uid+"/profile.json?auth="+encodeURIComponent(t),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:ACC.u.name||"",photo:ACC.u.photo||""})}); }catch(e){} }
+/* --- Sinxron --- */
+let SY={run:false,again:false};
+const VOICE_SYNC=false; // Cloudflare worker.js yenilənəndən sonra true et
+const izMeta=x=>({id:x.id,w:x.w||null,b:x.b,c:x.c,vs:x.vs,txt:x.txt||"",lang:x.lang||"az",note:x.note||"",t:x.t||x.id,u:x.u||x.id,aud:(VOICE_SYNC&&x.aud)?{dur:x.aud.dur,type:x.aud.type||"audio/webm"}:null});
+async function accSync(){
+ if(!ACC.u) return; if(SY.run){ SY.again=true; return; } SY.run=true;
+ try{
+  const tok=await accToken(); if(!tok) return; const uid=ACC.u.uid, q="?auth="+encodeURIComponent(tok), base=FB.db+"/users/"+uid;
+  const [rr,dr]=await Promise.all([fetch(base+"/iz.json"+q),fetch(base+"/izdel.json"+q)]); if(!rr.ok) return;
+  const remote=(await rr.json())||{}, dels=(dr.ok?await dr.json():null)||{};
+  // silinənlər
+  for(const id of Object.keys(dels)){ const l=IZ.list.find(x=>String(x.id)===id); if(l&&(l.u||l.id)<=dels[id]){ await DB.del(l.id,"iz"); IZ.list=IZ.list.filter(x=>x!==l); } }
+  // hesabdan gələnlər
+  for(const id of Object.keys(remote)){ const m=remote[id]; if(!m||!m.id||dels[id]) continue; const l=IZ.list.find(x=>String(x.id)===id);
+   if(!l||(m.u||0)>(l.u||l.id)){ const rec=Object.assign({},m,{vs:m.vs||[],aud:m.aud?{dur:m.aud.dur,type:m.aud.type,blob:(l&&l.aud&&l.aud.blob)||null,up:true}:((l&&l.aud)||null)}); await DB.put(rec.id,rec,"iz"); const i=IZ.list.findIndex(x=>x.id===rec.id); if(i>=0) IZ.list[i]=rec; else IZ.list.push(rec); } }
+  // hesaba gedənlər
+  for(const l of IZ.list){ const m=remote[String(l.id)]; if(m&&(m.u||0)>=(l.u||l.id)) continue;
+   if(VOICE_SYNC&&l.aud&&l.aud.blob&&!l.aud.up){ const pr=await fetch(WKR+"/vn/"+uid+"/"+l.id,{method:"PUT",headers:{Authorization:"Bearer "+tok,"Content-Type":(l.aud.type||"audio/webm").split(";")[0]},body:l.aud.blob}); if(!pr.ok) continue; l.aud.up=true; await DB.put(l.id,l,"iz"); }
+   await fetch(base+"/iz/"+l.id+".json"+q,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(izMeta(l))}); }
+  IZ.list.sort((x,y)=>(y.u||y.id)-(x.u||x.id));
+  if(["iz","profile","way"].includes(view.name)) render(false);
+ }catch(e){} finally{ SY.run=false; if(SY.again){ SY.again=false; accSync(); } }
+}
+async function accDelRemote(id){ const tok=await accToken(); if(!tok||!ACC.u) return; const q="?auth="+encodeURIComponent(tok), base=FB.db+"/users/"+ACC.u.uid;
+ try{ await fetch(base+"/izdel/"+id+".json"+q,{method:"PUT",headers:{"Content-Type":"application/json"},body:String(Date.now())}); await fetch(base+"/iz/"+id+".json"+q,{method:"DELETE"}); await fetch(WKR+"/vn/"+ACC.u.uid+"/"+id,{method:"DELETE",headers:{Authorization:"Bearer "+tok}}); }catch(e){} }
+async function accFetchAudio(x){
+ const tok=await accToken(); if(!tok||!ACC.u) return null;
+ try{ const r=await fetch(WKR+"/vn/"+ACC.u.uid+"/"+x.id,{headers:{Authorization:"Bearer "+tok}}); if(!r.ok) return null; const blob=await r.blob(); x.aud.blob=new Blob([blob],{type:x.aud.type||"audio/webm"}); await DB.put(x.id,x,"iz"); return x.aud.blob; }catch(e){ return null; }
+}
+function renderProfile(){
+ const u=ACC.u; let body;
+ const av=u?(u.photo?`<img class="pav" src="${esc(u.photo)}" referrerpolicy="no-referrer" alt="">`:`<span class="pav pini">${esc((profName()||"?").charAt(0).toUpperCase())}</span>`):"";
+ if(u) body=`<div class="izcard" style="text-align:center">${av}
+   <div class="field" style="text-align:left;margin-top:14px"><label class="lb" for="pfName">${esc(AL("name"))}</label><input class="inp" id="pfName" maxlength="30" autocomplete="name" value="${esc(u.name||"")}"><div class="small muted" style="margin-top:6px">${esc(AL("nameHint"))}</div></div>
+   <button class="izbtn" style="margin-top:12px" data-acc="out">${esc(AL("out"))}</button></div>`;
+ else body=`<div class="izcard" style="text-align:center"><div style="font-size:34px;color:#b8913e;margin-bottom:8px">✦</div><p style="margin:0 0 16px;line-height:1.6">${esc(AL("intro"))}</p>
+   <button class="izbtn gold" style="width:100%" data-acc="in" ${ACC.busy?"disabled":""}>${esc(ACC.busy?"…":AL("in"))}</button></div>`;
+ return topbar(esc(AL("prof")),{back:true})+`<main class="page izp"><div>${body}</div></main>`;
+}
+document.addEventListener("input",e=>{ if(e.target.id==="pfName"&&ACC.u){ ACC.u.name=e.target.value.slice(0,30); accSave(); clearTimeout(ACC.nt); ACC.nt=setTimeout(()=>{ accPutProfile(); toast(AL("saved2")); },900); } });
 
 /* ===== Alətlər (Firebase-dən, admin idarə edir) ===== */
 const TLS={title:["İman Media","İman Media","İman Media","İman Media"],sub:["Faydalı video dərslər","Полезные видеоуроки","Helpful video lessons","Faydalı video dersler"],
@@ -1075,6 +1375,7 @@ function renderMore(){
  const link=(go,ic,t,s)=>`<button class="list-link" data-go="${go}">${ic}<span class="t"><b>${esc(t)}</b><span>${esc(s)}</span></span>${I.chev}</button>`;
  return topbar(esc(T("more"))) + `<main class="page"><div>
   ${updCard()}
+  ${link("profile",`<span style="font-size:22px;width:26px;text-align:center;flex:none">${ACC.u&&ACC.u.photo?`<img src="${esc(ACC.u.photo)}" referrerpolicy="no-referrer" style="width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle">`:"👤"}</span>`,AL("prof"),profName()||AL("profSub"))}
   ${link("way",I.book,WL("title"),WL("sub"))}
   ${link("tools",I.book,TL("title"),TL("sub"))}
   ${link("incil",I.gift,T("gTitle"),T("gShort"))}
@@ -1523,7 +1824,8 @@ function loadPeerJS(){
  peerLib = new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=PEERJS_URL; s.onload=()=>res(); s.onerror=()=>{ peerLib=null; s.remove(); rej(); }; document.head.appendChild(s); });
  return peerLib;
 }
-const roomMyName = () => (S.roomName||"").trim().slice(0,30);
+const roomMyName = () => (S.roomName||profName()||"").trim().slice(0,30);
+const roomMyPhoto = () => ACC.u?cleanPhoto(ACC.u.photo):"";
 const hlRef = g => g.w ? wayTitle(WAY[g.w[0]].L[g.w[1]]) : `${bookName(g.b)} ${g.c}${g.vs.length?":"+(g.vs.length>1?g.vs[0]+"-"+g.vs[g.vs.length-1]:g.vs[0]):""}`;
 const clip = s => String(s||"").trim().slice(0,30) || "?";
 
@@ -1547,7 +1849,7 @@ function renderRoom(){
  if(R.st==="idle"){
   body=`<div class="notice">${I.live}<div>${esc(T("rmIntro"))}</div></div>
    ${R.err?`<p class="err-box">${esc(R.err)}</p>`:""}
-   <div class="field"><label class="lb" for="rmName">${esc(T("rmName"))}</label><input class="inp" id="rmName" maxlength="30" autocomplete="name" placeholder="${esc(T("rmNamePh"))}" value="${esc(S.roomName||"")}"></div>
+   <div class="field"><label class="lb" for="rmName">${esc(T("rmName"))}</label><input class="inp" id="rmName" maxlength="30" autocomplete="name" placeholder="${esc(T("rmNamePh"))}" value="${esc(S.roomName||profName()||"")}"></div>
    <button class="btn" data-rm="create">${I.live}${esc(T("rmCreate"))}</button>
    <div class="room-or">${esc(T("rmOr"))}</div>
    <div class="field"><label class="lb" for="rmCode">${esc(T("rmCode"))}</label><input class="inp code-inp" id="rmCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${esc(T("rmCodePh"))}" value="${esc(R.codeDraft)}"></div>
@@ -1557,7 +1859,7 @@ function renderRoom(){
  } else {
   const ids=Object.keys(R.people).sort((a,b)=>(R.people[b].host?1:0)-(R.people[a].host?1:0));
   const people=ids.map(id=>{ const p=R.people[id], nm=clip(p.name);
-   return `<div class="person"><span class="av">${esc(nm.charAt(0).toUpperCase())}</span><span class="nm">${esc(nm)} ${id===R.myId?`<small>${esc(T("rmYou"))}</small>`:""}${p.host?`<span class="badge-gold">${esc(T("rmHost"))}</span>`:""}</span>${p.muted?I.micOff.replace("<svg",'<svg class="off"'):I.mic}</div>`; }).join("");
+   return `<div class="person">${cleanPhoto(p.photo)?`<img class="av" src="${esc(cleanPhoto(p.photo))}" referrerpolicy="no-referrer" alt="" style="object-fit:cover">`:`<span class="av">${esc(nm.charAt(0).toUpperCase())}</span>`}<span class="nm">${esc(nm)} ${id===R.myId?`<small>${esc(T("rmYou"))}</small>`:""}${p.host?`<span class="badge-gold">${esc(T("rmHost"))}</span>`:""}</span>${p.muted?I.micOff.replace("<svg",'<svg class="off"'):I.mic}</div>`; }).join("");
   const hl = R.hl ? `<div class="big" style="font-family:var(--f-display);font-size:22px">${esc(hlRef(R.hl))}</div>
     <div class="row-actions"><button class="chip" data-rm="open">${I.book}${esc(T("rmOpen"))}</button></div>`
    : `<p class="muted" style="margin:6px 0 0">${esc(T("rmNothing"))}</p>`;
@@ -1594,7 +1896,7 @@ async function roomCreate(){
   const code=String(1000+Math.floor(Math.random()*9000));
   const p=new Peer(ROOM_PREFIX+code,{config:{iceServers:iceList(),iceCandidatePoolSize:4}});
   R.peer=p;
-  p.on("open", id=>{ if(R.peer!==p) return; R.code=code; R.myId=id; R.hostId=id; R.people={[id]:{name:roomMyName(),muted:R.muted,host:true}}; R.st="live"; roomUI(); toast(T("rmCreated")); });
+  p.on("open", id=>{ if(R.peer!==p) return; R.code=code; R.myId=id; R.hostId=id; R.people={[id]:{name:roomMyName(),photo:roomMyPhoto(),muted:R.muted,host:true}}; R.st="live"; roomUI(); toast(T("rmCreated")); });
   p.on("error", err=>{
    if(R.peer!==p) return;
    if(err && err.type==="unavailable-id" && n<6){ p.destroy(); return attempt(n+1); }
@@ -1643,7 +1945,7 @@ function wirePeer(p){
 function setupConn(conn){
  conn.on("open", ()=>{
   R.conns[conn.peer]=conn;
-  if(!R.host) conn.send({t:"hello", name:roomMyName(), muted:R.muted});
+  if(!R.host) conn.send({t:"hello", name:roomMyName(), photo:roomMyPhoto(), muted:R.muted});
  });
  conn.on("data", d=>{ try{ roomData(conn,d); }catch(e){} });
  const gone=()=>{ if(R.conns[conn.peer]===conn) roomConnClosed(conn.peer); };
@@ -1665,7 +1967,7 @@ function roomData(conn,d){
  if(!R.conns[from]) R.conns[from]=conn;
  if(R.host){
   if(d.t==="hello"){
-   R.people[from]={name:clip(d.name), muted:!!d.muted, host:false};
+   R.people[from]={name:clip(d.name), photo:cleanPhoto(d.photo), muted:!!d.muted, host:false};
    sendTo(from,{t:"welcome", people:R.people, hl:R.hl, hostId:R.myId});
    rosterPush({type:"join", name:R.people[from].name}); toast(`${R.people[from].name} ${T("rmJoined")}`); roomUI();
   } else if(!R.people[from]) return;
@@ -1797,7 +2099,9 @@ function render(scrollKeep=true){
  document.documentElement.style.setProperty("--read", S.font+"px");
  document.documentElement.lang = S.lang==="ru"?"ru":S.lang==="en"?"en":S.lang==="tr"?"tr":"az";
  applySkin();
- const fn={home:renderHome,books:renderBooks,chapters:renderChapters,reader:renderReader,search:renderSearch,favs:renderFavs,more:renderMore,history:renderHistory,prayer:renderPrayer,settings:renderSettings,about:renderAbout,audio:renderAudio,rec:renderRec,incil:renderIncil,room:renderRoom,way:renderWay,tools:renderTools,tool:renderTool,waySeries:renderWaySeries,wayLesson:renderWayLesson}[view.name]||renderHome;
+ const fn={home:renderHome,books:renderBooks,chapters:renderChapters,reader:renderReader,search:renderSearch,favs:renderFavs,more:renderMore,history:renderHistory,prayer:renderPrayer,settings:renderSettings,about:renderAbout,audio:renderAudio,rec:renderRec,incil:renderIncil,room:renderRoom,way:renderWay,tools:renderTools,tool:renderTool,waySeries:renderWaySeries,wayLesson:renderWayLesson,iz:renderIz,izEdit:renderIzEdit,profile:renderProfile}[view.name]||renderHome;
+ if(view.name!=="izEdit"&&IZ.r.on) izRecRelease();
+ if(view.name!=="izEdit"&&IZ.draft&&IZ.draft.url){ try{ URL.revokeObjectURL(IZ.draft.url); }catch(e){} IZ.draft.url=null; }
  const y=window.scrollY;
  $("#app").innerHTML = fn();
  renderTabbar();
@@ -1875,6 +2179,8 @@ document.addEventListener("click", async e=>{
  if(d.ext!=null){ return openUrl(d.ext); }
  if(d.tool!=null){ return go({name:"tool",id:d.tool}); }
  if(d.yt!=null){ return openUrl("https://www.youtube.com/watch?v="+d.yt); }
+ if(d.acc){ if(d.acc==="in") return accSignIn(); if(d.acc==="out") return accOut(); }
+ if(d.iz){ return izAct(d,t); }
  if(d.wban!=null){ wayBanOff=true; return render(false); }
  if(d.way!=null){ return go({name:"waySeries",s:+d.way}); }
  if(d.lesson!=null){ const [a,b2]=d.lesson.split(".").map(Number); openLesson(a,b2); if(typeof roomOnWay==="function") roomOnWay(a,b2); return; }
@@ -1983,7 +2289,7 @@ async function boot(){
  }
  LOADING=false;
  await audioRefresh();
- await recLoad();
+ await recLoad(); await izLoad(); accSync();
  render(false);
  flushOutbox();
 }
