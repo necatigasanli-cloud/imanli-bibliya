@@ -23,12 +23,33 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Gizli açarları yerləşdir
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$TG_TOKEN" ]; then sed -i "s|__TG_TOKEN__|$TG_TOKEN|g" src/main/assets/index.html; fi
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > release.jks; fi
+
+      - name: Imza SHA-1 (Google girisi ucun)
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          if [ -f release.jks ]; then keytool -list -v -keystore release.jks -storepass "$KS_PASS" -alias imanli | grep -E "SHA1|SHA-1"; fi
+
       - name: APK-nı yığ
-        run: gradle assembleDebug -Pandroid.useAndroidX=true
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: gradle assembleRelease -Pandroid.useAndroidX=true -Pvc=${{ github.run_number }}
+
+      - name: APK-ya ad ver
+        run: |
+          mkdir -p out
+          cp build/outputs/apk/release/*.apk out/imanli-bibliya-v${{ github.run_number }}.apk
 
       - name: Release-ə yüklə
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: İMANLI BİBLİYA v${{ github.run_number }}
-          files: build/outputs/apk/debug/*.apk
+          files: out/*.apk
