@@ -27,16 +27,30 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
 import androidx.webkit.WebViewAssetLoader;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 public class MainActivity extends Activity {
 
     private static final int MIC_CODE = 1;
     private static final int FILE_CODE = 2;
     private WebView web;
-    private android.speech.SpeechRecognizer sr;
     private PermissionRequest pending;
     private ValueCallback<Uri[]> fileCallback;
+
+    private void gsResult(String token, String err) {
+        final String js = "window.onGoogleSignIn&&window.onGoogleSignIn(\"" + token.replace("\\", "").replace("\"", "") + "\",\"" + err.replace("\"", "'") + "\")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -137,69 +151,45 @@ public class MainActivity extends Activity {
             }
         }
 
+        // Google ilə daxil ol (Credential Manager). Nəticə JS-ə window.onGoogleSignIn(token, xəta) ilə qayıdır
         @JavascriptInterface
-        public void listen(final String lang) {
+        public void googleSignIn(String clientId) {
             runOnUiThread(() -> {
                 try {
-                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 3);
-                        speechJs("", "perm");
-                        return;
-                    }
-                    if (!android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
-                        speechJs("", "na");
-                        return;
-                    }
-                    if (sr != null) { try { sr.destroy(); } catch (Exception ignored) { } }
-                    sr = android.speech.SpeechRecognizer.createSpeechRecognizer(MainActivity.this);
-                    sr.setRecognitionListener(new android.speech.RecognitionListener() {
-                        public void onReadyForSpeech(Bundle p) { }
-                        public void onBeginningOfSpeech() { }
-                        public void onRmsChanged(float v) { }
-                        public void onBufferReceived(byte[] b) { }
-                        public void onEndOfSpeech() { }
-                        public void onPartialResults(Bundle p) { }
-                        public void onEvent(int t, Bundle p) { }
-                        public void onError(int e) { speechJs("", "e" + e); }
-                        public void onResults(Bundle r) {
-                            java.util.ArrayList<String> l = r.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
-                            speechJs(l != null && l.size() > 0 ? l.get(0) : "", "");
-                        }
-                    });
-                    Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                    i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                    i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang);
-                    i.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-                    sr.startListening(i);
+                    GetGoogleIdOption opt = new GetGoogleIdOption.Builder()
+                            .setFilterByAuthorizedAccounts(false)
+                            .setServerClientId(clientId)
+                            .build();
+                    GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opt).build();
+                    CredentialManager cm = CredentialManager.create(MainActivity.this);
+                    cm.getCredentialAsync(MainActivity.this, req, new android.os.CancellationSignal(),
+                            ContextCompat.getMainExecutor(MainActivity.this),
+                            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                                @Override
+                                public void onResult(GetCredentialResponse r) {
+                                    try {
+                                        Credential c = r.getCredential();
+                                        if (c instanceof CustomCredential
+                                                && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                                            GoogleIdTokenCredential g = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData());
+                                            gsResult(g.getIdToken(), "");
+                                        } else {
+                                            gsResult("", "tip");
+                                        }
+                                    } catch (Exception e) {
+                                        gsResult("", "oxu");
+                                    }
+                                }
+
+                                @Override
+                                public void onError(GetCredentialException e) {
+                                    gsResult("", String.valueOf(e.getType()));
+                                }
+                            });
                 } catch (Exception e) {
-                    speechJs("", "x");
+                    gsResult("", "baslama");
                 }
             });
-        }
-
-        @JavascriptInterface
-        public void quiet(final boolean on) {
-            runOnUiThread(() -> {
-                try {
-                    android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
-                    int[] st = {android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM};
-                    for (int s : st) {
-                        try {
-                            am.adjustStreamVolume(s, on ? android.media.AudioManager.ADJUST_MUTE : android.media.AudioManager.ADJUST_UNMUTE, 0);
-                        } catch (Exception ignored) { }
-                    }
-                } catch (Exception ignored) { }
-            });
-        }
-
-        @JavascriptInterface
-        public void keepAwake(final boolean on) {
-            runOnUiThread(() -> { try { web.setKeepScreenOn(on); } catch (Exception ignored) { } });
-        }
-
-        @JavascriptInterface
-        public void stopListen() {
-            runOnUiThread(() -> { try { if (sr != null) sr.stopListening(); } catch (Exception ignored) { } });
         }
 
         @JavascriptInterface
@@ -281,11 +271,6 @@ public class MainActivity extends Activity {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
             fileCallback = null;
         }
-    }
-
-    private void speechJs(String text, String err) {
-        final String js = "window.onSpeech&&window.onSpeech(" + org.json.JSONObject.quote(text) + ",'" + err + "')";
-        runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
     // Geri düyməsi: əvvəl tətbiqin öz səhifələrində geri gedir.
