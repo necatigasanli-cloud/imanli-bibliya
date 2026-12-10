@@ -103,6 +103,17 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
         run: gradle assembleRelease -Pandroid.useAndroidX=true -Pvc=${{ github.run_number }}
 
+      - name: APK imzasi (SHA-1)
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          echo "release.jks faylı: $( [ -f release.jks ] && echo VAR || echo YOX )"
+          echo "KS_PASS secret: $( [ -n "$KS_PASS" ] && echo VAR || echo YOX )"
+          echo "KEYSTORE_B64 secret: $( [ -n "$KEYSTORE_B64" ] && echo VAR || echo YOX )"
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $AS verify --print-certs build/outputs/apk/release/*.apk | grep -E "Signer #1 certificate (DN|SHA-1)" || true
+
       - name: APK-ya ad ver
         run: |
           mkdir -p out
