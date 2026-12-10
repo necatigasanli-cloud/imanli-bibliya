@@ -363,6 +363,12 @@ main.izp{background:linear-gradient(#fffdf7,#f7f0de);color:var(--izink);min-heig
 
 .pav{display:block;width:104px;height:104px;border-radius:50%;margin:4px auto 0;object-fit:cover;border:3px solid #c9a24d;box-shadow:0 4px 16px rgba(110,85,30,.25)}
 .pini{display:flex;align-items:center;justify-content:center;background:#faf3de;color:#93701f;font-family:var(--f-display);font-size:44px;font-weight:700}
+
+.person .av{transition:box-shadow .2s}
+.person .spk{display:none;font-size:11px;font-weight:500;color:var(--gold);opacity:.85;margin-left:2px}
+.person.talk .spk{display:inline}
+.person.talk .av{box-shadow:0 0 0 2px var(--gold)}
+.roombar .rb-t span.spk-on{color:var(--gold)}
 </style>
 
 <div id="splash" aria-label="İMANLI BİBLİYA">
@@ -1188,6 +1194,7 @@ const AS={
  okIn:["Daxil oldun ✓","Вы вошли ✓","Signed in ✓","Giriş yapıldı ✓"], failIn:["Daxil olmaq alınmadı","Не удалось войти","Sign-in failed","Giriş başarısız"],
  onlyApp:["Google girişi yalnız tətbiqdə işləyir","Вход через Google работает только в приложении","Google sign-in works only in the app","Google girişi yalnızca uygulamada çalışır"],
  saved2:["Ad saxlandı","Имя сохранено","Name saved","Ad kaydedildi"], dl:["Səs yüklənir…","Загрузка голоса…","Loading voice…","Ses yükleniyor…"],
+ chgPhoto:["Şəkli dəyiş","Сменить фото","Change photo","Fotoğrafı değiştir"], photoOk:["Şəkil dəyişdi ✓","Фото изменено ✓","Photo updated ✓","Fotoğraf güncellendi ✓"],
  dlFail:["Səs yüklənmədi","Не удалось загрузить голос","Could not load voice","Ses yüklenemedi"]
 };
 const AL=k=>{ const a=AS[k]; const i=({az:0,ru:1,en:2,tr:3})[S.lang]; return a?(a[i]||a[0]):k; };
@@ -1195,7 +1202,7 @@ const ACC={ u:null, busy:false, st:"" };
 try{ ACC.u=JSON.parse(localStorage.getItem("imanli.acc")||"null"); }catch(e){}
 const accSave=()=>{ try{ if(ACC.u) localStorage.setItem("imanli.acc",JSON.stringify(ACC.u)); else localStorage.removeItem("imanli.acc"); }catch(e){} };
 const profName=()=>ACC.u?String(ACC.u.name||"").trim():"";
-const cleanPhoto=u=>{ u=String(u||""); return /^https:\/\/[a-z0-9.-]*googleusercontent\.com\/[\w\-\/=.%~+:,]{1,300}$/i.test(u)?u:""; };
+const cleanPhoto=u=>{ u=String(u||""); if(u.startsWith("data:image/jpeg;base64,")) return (u.length<=16000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u))?u:""; return /^https:\/\/[a-z0-9.-]*googleusercontent\.com\/[\w\-\/=.%~+:,]{1,300}$/i.test(u)?u:""; };
 async function accToken(){
  const u=ACC.u; if(!u) return null;
  if(u.exp&&Date.now()<u.exp-60000) return u.idToken;
@@ -1218,11 +1225,20 @@ window.onGoogleSignIn=async function(idTok,err){
   if(!r.ok) throw new Error(r.status); const j=await r.json();
   ACC.u={uid:j.localId,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000,name:j.displayName||"",photo:cleanPhoto(j.photoUrl)};
   // əvvəl hesabdakı profil varsa onu götür
-  try{ const pr=await fetch(FB.db+"/users/"+j.localId+"/profile.json?auth="+encodeURIComponent(j.idToken)); if(pr.ok){ const p=await pr.json(); if(p&&p.name) ACC.u.name=String(p.name).slice(0,30); } }catch(e){}
+  try{ const pr=await fetch(FB.db+"/users/"+j.localId+"/profile.json?auth="+encodeURIComponent(j.idToken)); if(pr.ok){ const p=await pr.json(); if(p&&p.name) ACC.u.name=String(p.name).slice(0,30); if(p&&cleanPhoto(p.photo)) ACC.u.photo=p.photo; } }catch(e){}
   ACC.u.name=String(ACC.u.name||"").slice(0,30);
   accSave(); accPutProfile(); toast(AL("okIn")); ACC.busy=false; render(false); accSync();
  }catch(e){ ACC.busy=false; toast(AL("failIn")); render(false); }
 };
+function accPickPhoto(){
+ if(!ACC.u) return; const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+ inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const fr=new FileReader();
+  fr.onload=()=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d"); const k=Math.max(128/img.width,128/img.height); x.fillStyle="#fff"; x.fillRect(0,0,128,128); x.drawImage(img,(128-img.width*k)/2,(128-img.height*k)/2,img.width*k,img.height*k);
+    let q=0.8, d=c.toDataURL("image/jpeg",q); while(d.length>15000&&q>0.3){ q-=0.1; d=c.toDataURL("image/jpeg",q); }
+    if(d.length>15000) return; ACC.u.photo=d; accSave(); accPutProfile(); toast(AL("photoOk")); render(false); }; img.src=String(fr.result); };
+  fr.readAsDataURL(f); };
+ inp.click();
+}
 function accOut(){ ACC.u=null; accSave(); render(false); }
 async function accPutProfile(){ const t=await accToken(); if(!t||!ACC.u) return; try{ await fetch(FB.db+"/users/"+ACC.u.uid+"/profile.json?auth="+encodeURIComponent(t),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:ACC.u.name||"",photo:ACC.u.photo||""})}); }catch(e){} }
 /* --- Sinxron --- */
@@ -1256,8 +1272,9 @@ async function accFetchAudio(x){
 }
 function renderProfile(){
  const u=ACC.u; let body;
- const av=u?(u.photo?`<img class="pav" src="${esc(u.photo)}" referrerpolicy="no-referrer" alt="">`:`<span class="pav pini">${esc((profName()||"?").charAt(0).toUpperCase())}</span>`):"";
+ const av=u?(u.photo?`<img class="pav" data-acc="photo" style="cursor:pointer" src="${esc(u.photo)}" referrerpolicy="no-referrer" alt="">`:`<span class="pav pini" data-acc="photo">${esc((profName()||"?").charAt(0).toUpperCase())}</span>`):"";
  if(u) body=`<div class="izcard" style="text-align:center">${av}
+   <button class="izlink" style="margin-top:10px" data-acc="photo">${esc(AL("chgPhoto"))}</button>
    <div class="field" style="text-align:left;margin-top:14px"><label class="lb" for="pfName">${esc(AL("name"))}</label><input class="inp" id="pfName" maxlength="30" autocomplete="name" value="${esc(u.name||"")}"><div class="small muted" style="margin-top:6px">${esc(AL("nameHint"))}</div></div>
    <button class="izbtn" style="margin-top:12px" data-acc="out">${esc(AL("out"))}</button></div>`;
  else body=`<div class="izcard" style="text-align:center"><div style="font-size:34px;color:#b8913e;margin-bottom:8px">✦</div><p style="margin:0 0 16px;line-height:1.6">${esc(AL("intro"))}</p>
@@ -1777,7 +1794,7 @@ function tuneSend(call){
 const RVOLS={vol:["Səs gücü","Громкость","Volume","Ses düzeyi"]};
 const RV=k=>RVOLS[k][({az:0,ru:1,en:2,tr:3})[S.lang]||0];
 let RVOL=2.2; try{ const v=parseFloat(localStorage.getItem("imanli.rvol")); if(v>=1&&v<=5) RVOL=v; }catch(e){}
-let RAC=null; const RGAIN={};
+let RAC=null; const RGAIN={}; const RSPK={};
 function roomAcGet(){ try{ if(!RAC){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; RAC=new C({latencyHint:"interactive"}); } if(RAC.state==="suspended") RAC.resume().catch(()=>{}); return RAC; }catch(e){ return null; } }
 function roomAttachStream(id,s,a){
  const ac=roomAcGet(); if(!ac) return false;
@@ -1785,10 +1802,25 @@ function roomAttachStream(id,s,a){
   if(RGAIN[id]){ try{ RGAIN[id].src.disconnect(); RGAIN[id].g.disconnect(); RGAIN[id].c.disconnect(); }catch(e){} }
   const src=ac.createMediaStreamSource(s), g=ac.createGain(), c=ac.createDynamicsCompressor();
   g.gain.value=RVOL; c.threshold.value=-18; c.knee.value=24; c.ratio.value=6; c.attack.value=0.003; c.release.value=0.2;
-  src.connect(g); g.connect(c); c.connect(ac.destination); RGAIN[id]={src,g,c};
+  src.connect(g); g.connect(c); c.connect(ac.destination); RGAIN[id]={src,g,c}; roomWatch(id,s);
   a.muted=true; return true;
  }catch(e){ return false; }
 }
+function roomWatch(id,s){
+ const ac=roomAcGet(); if(!ac||!s) return;
+ try{ if(RSPK[id]){ try{ RSPK[id].src.disconnect(); }catch(e){} } const src=ac.createMediaStreamSource(s), an=ac.createAnalyser(); an.fftSize=512; src.connect(an); RSPK[id]={src,an,buf:new Uint8Array(an.fftSize),last:0}; }catch(e){}
+}
+function roomUnwatch(id){ const w=RSPK[id]; if(w){ try{ w.src.disconnect(); }catch(e){} delete RSPK[id]; } }
+const SPKL=["danışır","говорит","speaking","konuşuyor"];
+function roomSpeakTick(){
+ if(R.st==="idle"){ for(const k in RSPK) roomUnwatch(k); return; }
+ const now=Date.now(), spk=[];
+ for(const k in RSPK){ const w=RSPK[k]; try{ w.an.getByteTimeDomainData(w.buf); let s=0; for(let i=0;i<w.buf.length;i++){ const v=(w.buf[i]-128)/128; s+=v*v; } const rms=Math.sqrt(s/w.buf.length); if(rms>0.025) w.last=now; }catch(e){} 
+  if(now-w.last<450){ const pid=k==="__me"?R.myId:k; if(pid) spk.push(pid); } }
+ document.querySelectorAll(".person[data-pid]").forEach(el=>el.classList.toggle("talk",spk.includes(el.dataset.pid)));
+ const sub=document.getElementById("rbSub"); if(sub){ const nm=spk.filter(id=>R.people[id]).slice(0,2).map(id=>clip(R.people[id].name)); if(nm.length){ sub.textContent="🎙 "+nm.join(", "); sub.classList.add("spk-on"); } else { sub.textContent=sub.dataset.t||""; sub.classList.remove("spk-on"); } }
+}
+setInterval(roomSpeakTick,200);
 function roomSetVol(v){ RVOL=v; try{ localStorage.setItem("imanli.rvol",String(v)); }catch(e){} Object.values(RGAIN).forEach(x=>{ try{ x.g.gain.value=v; }catch(e){} }); }
 function callAudio(on){ try{ if(window.AndroidBridge&&AndroidBridge.callAudio) AndroidBridge.callAudio(!!on); }catch(e){} }
 function tuneRecv(call){
@@ -1839,7 +1871,7 @@ function renderRoomBar(){
  document.body.classList.add("has-room"); el.hidden=false;
  const n=Object.keys(R.people).length;
  const sub = R.st==="live" ? (R.hl ? hlRef(R.hl) : T("rmNothing")) : T("rmConnecting");
- el.innerHTML=`<div class="in"><button class="rb-t" data-go="room"><span class="live-dot"></span><span style="min-width:0"><b>${esc(T("rmLive"))}${R.code?" · "+esc(R.code):""}${n?" · "+n+" "+esc(T("rmPersons")):""}</b><span>${esc(sub)}</span></span></button>
+ el.innerHTML=`<div class="in"><button class="rb-t" data-go="room"><span class="live-dot"></span><span style="min-width:0"><b>${esc(T("rmLive"))}${R.code?" · "+esc(R.code):""}${n?" · "+n+" "+esc(T("rmPersons")):""}</b><span id="rbSub" data-t="${esc(sub)}">${esc(sub)}</span></span></button>
   <button class="rbtn ${R.muted?"off":""}" data-rm="mute" aria-label="${esc(R.muted?T("rmUnmute"):T("rmMute"))}">${R.muted?I.micOff:I.mic}</button>
   <button class="rbtn end" data-rm="leave" aria-label="${esc(T("rmLeave"))}">${I.phoneOff}</button></div>`;
 }
@@ -1859,7 +1891,7 @@ function renderRoom(){
  } else {
   const ids=Object.keys(R.people).sort((a,b)=>(R.people[b].host?1:0)-(R.people[a].host?1:0));
   const people=ids.map(id=>{ const p=R.people[id], nm=clip(p.name);
-   return `<div class="person">${cleanPhoto(p.photo)?`<img class="av" src="${esc(cleanPhoto(p.photo))}" referrerpolicy="no-referrer" alt="" style="object-fit:cover">`:`<span class="av">${esc(nm.charAt(0).toUpperCase())}</span>`}<span class="nm">${esc(nm)} ${id===R.myId?`<small>${esc(T("rmYou"))}</small>`:""}${p.host?`<span class="badge-gold">${esc(T("rmHost"))}</span>`:""}</span>${p.muted?I.micOff.replace("<svg",'<svg class="off"'):I.mic}</div>`; }).join("");
+   return `<div class="person" data-pid="${esc(id)}">${cleanPhoto(p.photo)?`<img class="av" src="${esc(cleanPhoto(p.photo))}" referrerpolicy="no-referrer" alt="" style="object-fit:cover">`:`<span class="av">${esc(nm.charAt(0).toUpperCase())}</span>`}<span class="nm">${esc(nm)} <small class="spk">${esc(SPKL[({az:0,ru:1,en:2,tr:3})[S.lang]||0])}</small> ${id===R.myId?`<small>${esc(T("rmYou"))}</small>`:""}${p.host?`<span class="badge-gold">${esc(T("rmHost"))}</span>`:""}</span>${p.muted?I.micOff.replace("<svg",'<svg class="off"'):I.mic}</div>`; }).join("");
   const hl = R.hl ? `<div class="big" style="font-family:var(--f-display);font-size:22px">${esc(hlRef(R.hl))}</div>
     <div class="row-actions"><button class="chip" data-rm="open">${I.book}${esc(T("rmOpen"))}</button></div>`
    : `<p class="muted" style="margin:6px 0 0">${esc(T("rmNothing"))}</p>`;
@@ -1884,7 +1916,7 @@ async function roomPrepare(){
  catch(e){ roomFail(T("rmNoMic")); return false; }
  if(R.st!=="connecting"){ R.stream.getTracks().forEach(t=>t.stop()); R.stream=null; return false; }
  R.stream.getAudioTracks().forEach(t=>t.enabled=!R.muted);
- callAudio(true); roomAcGet();
+ callAudio(true); roomAcGet(); roomWatch("__me",R.stream);
  return true;
 }
 
@@ -2051,6 +2083,7 @@ function dropCall(id){
  if(c){ try{ c.close(); }catch(e){} }
  const a=document.querySelector(`#roomAudio audio[data-peer="${CSS.escape(id)}"]`); if(a){ a.srcObject=null; a.remove(); }
  if(RGAIN[id]){ try{ RGAIN[id].src.disconnect(); RGAIN[id].g.disconnect(); RGAIN[id].c.disconnect(); }catch(e){} delete RGAIN[id]; }
+ roomUnwatch(id);
 }
 
 function roomConnClosed(id){
@@ -2083,6 +2116,7 @@ function roomLeave(silent){
  if(wasHost && R.st==="live") broadcast({t:"end"});
  clearTimeout(R.joinTimer);
  for(const id in R.calls) dropCall(id);
+ roomUnwatch("__me");
  const conns=Object.values(R.conns);
  Object.assign(R,{st:"idle",host:false,code:"",myId:null,hostId:null,peer:null,stream:null,conns:{},calls:{},people:{},hl:null,err:""});
  if(st) st.getTracks().forEach(t=>t.stop());
@@ -2179,7 +2213,7 @@ document.addEventListener("click", async e=>{
  if(d.ext!=null){ return openUrl(d.ext); }
  if(d.tool!=null){ return go({name:"tool",id:d.tool}); }
  if(d.yt!=null){ return openUrl("https://www.youtube.com/watch?v="+d.yt); }
- if(d.acc){ if(d.acc==="in") return accSignIn(); if(d.acc==="out") return accOut(); }
+ if(d.acc){ if(d.acc==="in") return accSignIn(); if(d.acc==="out") return accOut(); if(d.acc==="photo") return accPickPhoto(); }
  if(d.iz){ return izAct(d,t); }
  if(d.wban!=null){ wayBanOff=true; return render(false); }
  if(d.way!=null){ return go({name:"waySeries",s:+d.way}); }
