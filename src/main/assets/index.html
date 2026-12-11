@@ -337,7 +337,7 @@ main.izp{background:linear-gradient(#fffdf7,#f7f0de);color:var(--izink);min-heig
 .izhint{margin:0 0 12px;font-size:13px;color:var(--muted)}
 .izv{border-radius:4px;transition:background .15s}
 .izv.on{background:rgba(214,178,94,.38);box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.izsel{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:30;padding:0 12px 10px}
+.izsel{position:static;margin:14px 0 96px;padding:0}.izbs.four{grid-template-columns:repeat(2,1fr)}.askbox{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:90;display:flex;flex-direction:column;gap:8px;max-width:620px;margin-inline:auto}.askc{background:linear-gradient(180deg,#241e14,#12100b);color:#f1dfae;border:1px solid var(--gold);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}.askc b{display:block;font-size:14px;margin-bottom:2px}.askc span{display:block;font-size:17px;color:var(--gold);font-family:var(--f-display);margin-bottom:10px}.askc div{display:flex;gap:8px}.askc button{flex:1;padding:10px;border-radius:12px;font-weight:600;border:1px solid var(--gold-deep);color:#f1dfae}.askc button.ok{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#1a1408}
 .izsel .izc{background:#fbf7ec;color:#2b2417;border:1px solid #d9c694;border-radius:18px;padding:14px;box-shadow:0 -6px 26px rgba(60,45,20,.28)}
 .izh{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .izx{font-size:22px;line-height:1;width:32px;height:32px;color:#776c58}
@@ -1111,12 +1111,13 @@ function renderWayLesson(){
  const i=view.s, j=view.l, les=WAY[i].L[j], L=S.lang;
  const parts=wayRefs(les[1]).map(r=>{
   const cv=chapterVerses(L,r.b,r.c).list.filter(([v])=>!r.a||(v>=r.a&&v<=r.z));
-  const body=izVerses(r,i,j);
-  return `<section class="card" style="margin-bottom:14px"><div class="label" style="margin-bottom:8px">${esc(wayLabel(r))}</div>${body}
+  const body=izVerses(r,i,j), s0=IZ.sel;
+  const here=s0&&s0.b===r.b&&s0.c===r.c&&s0.w&&s0.w[0]===i&&s0.w[1]===j;
+  return `<section class="card" style="margin-bottom:14px"><div class="label" style="margin-bottom:8px">${esc(wayLabel(r))}</div>${body}${here?izSelCard():""}
 </section>`;
  }).join("") + wayQ();
  const dn=wayDone(i,j), last=j>=WAY[i].L.length-1;
- const izs=(IZ.sel&&IZ.sel.w&&IZ.sel.w[0]===i&&IZ.sel.w[1]===j)?izSelCard():"";
+ const izs="";
  const ban = wayBanOff ? "" : `<div class="card" style="position:relative;margin-bottom:14px;padding-right:44px;border:1px solid var(--gold)"><button data-wban="1" aria-label="Close" style="position:absolute;top:6px;right:6px;width:34px;height:34px;font-size:22px;line-height:1">×</button>
   <p style="margin:0 0 8px;font-weight:700;line-height:1.5">${esc(WL("ban1"))}</p><p style="margin:0;line-height:1.5">${esc(WL("ban2"))}</p></div>`;
  return topbar(`${j+1}. ${esc(wayTitle(les))}`,{back:true}) + `<main class="page"${izs?' style="padding-bottom:300px"':""}><div>${ban}<p class="izhint">✎ ${esc(IZL("hint"))}</p>${parts}
@@ -1131,6 +1132,7 @@ const IZS={
  title:["Kəlamdan İzlər","Следы в Слове","Traces from the Word","Kelamdan İzler"],
  sub:["Ayələr üzrə qeydlərin, səsli yazıların","Ваши заметки и голосовые записи по стихам","Your notes and voice recordings on verses","Ayetler üzerine notların ve ses kayıtların"],
  hint:["Ayəyə toxun — qeyd yaz, səs yaz və ya paylaş","Коснитесь стиха — заметка, голос или поделиться","Tap a verse to write, record or share","Ayete dokun — not yaz, ses kaydet veya paylaş"],
+ rsubH:["Otaqdakı hamıya","Всем в комнате","To the room","Odadaki herkese"], rsubM:["Sahibə sorğu","Запрос хозяину","Ask the host","Sahibe istek"],
  sel:["Ayə seçimi","Выбор стиха","Verse selection","Ayet seçimi"],
  write:["Yaz","Написать","Write","Yaz"], wsub:["Mətn qeydi","Текст","Text note","Metin notu"],
  voice:["Səs yaz","Голос","Record","Ses kaydet"], vsub:["Səsli qeyd","Голосовая","Voice note","Sesli not"],
@@ -1170,7 +1172,7 @@ function izSelCard(){
  const bt=(a,ic,t,s)=>`<button class="izb" data-iz="${a}"><span class="ic">${ic}</span><b>${esc(t)}</b><i>${esc(s)}</i></button>`;
  return `<div class="izsel izp"><div class="izc"><div class="izh">📖 ${esc(IZL("sel"))} <button class="izx" data-iz="clr" aria-label="${esc(IZL("clear"))}">×</button></div>
   <div class="izref">${esc(d.ref)}</div><div class="iztx">${esc(d.txt.length>260?d.txt.slice(0,260)+"…":d.txt)}</div>
-  <div class="izbs">${bt("new","✎",IZL("write"),IZL("wsub"))}${bt("newvoice","🎙",IZL("voice"),IZL("vsub"))}${bt("shr","⤴",IZL("share"),IZL("ssub"))}</div>
+  <div class="izbs${R.st==="live"?" four":""}">${bt("new","✎",IZL("write"),IZL("wsub"))}${bt("newvoice","🎙",IZL("voice"),IZL("vsub"))}${bt("shr","⤴",IZL("share"),IZL("ssub"))}${R.st==="live"?bt("room","🔊",T("rmShowAll"),R.host?IZL("rsubH"):IZL("rsubM")):""}</div>
   ${IZ.pick?`<div class="izpick"><button data-iz="shtxt">${esc(IZL("asText"))}</button><button data-iz="shimg">${esc(IZL("asImg"))}</button></div>`:""}</div></div>`;
 }
 function izDate(t){ try{ return new Date(t).toLocaleDateString(({az:"az-AZ",ru:"ru-RU",en:"en-GB",tr:"tr-TR"})[S.lang],{day:"numeric",month:"long",year:"numeric"}); }catch(e){ return new Date(t).toISOString().slice(0,10); } }
@@ -1276,11 +1278,13 @@ document.addEventListener("click",e=>{
  const [b,c,v,si,li]=s.dataset.izv.split(".").map(Number); const cur=IZ.sel;
  if(!cur||cur.b!==b||cur.c!==c||!cur.w||cur.w[0]!==si||cur.w[1]!==li) IZ.sel={w:[si,li],b,c,vs:new Set([v])}; else { cur.vs.has(v)?cur.vs.delete(v):cur.vs.add(v); if(!cur.vs.size) IZ.sel=null; }
  IZ.pick=false; render(false);
+ setTimeout(()=>{ const el=document.querySelector(".izsel"); if(el) el.scrollIntoView({block:"center",behavior:"smooth"}); },60);
 });
 function izAct(d,btn){
  const a=d.iz;
  if(a==="new") return izNew(false);
  if(a==="newvoice") return izNew(true);
+ if(a==="room"){ const x=izSelData(); if(!x) return; roomShare(x.b,x.c,x.vs,x.w); toast(R.host?T("rmShared"):ASKL("sent")); IZ.sel=null; IZ.pick=false; return render(false); }
  if(a==="clr"){ IZ.sel=null; IZ.pick=false; return render(false); }
  if(a==="shr"){ const x=izSelData(); if(x&&x.vs.length>12){ toast(IZL("tooMany")); return; } IZ.pick=!IZ.pick; return render(false); }
  if(a==="shtxt"){ const x=izSelData(); if(x) izShareText(Object.assign({lang:S.lang},x)); IZ.pick=false; return render(false); }
@@ -2173,7 +2177,7 @@ function roomData(conn,d){
    sendTo(from,{t:"welcome", people:R.people, hl:R.hl, hostId:R.myId});
    rosterPush({type:"join", name:R.people[from].name}); toast(`${R.people[from].name} ${T("rmJoined")}`); roomUI();
   } else if(!R.people[from]) return;
-  else if(d.t==="go"){ const g=cleanGo(d); if(!g) return; g.from=R.people[from].name; broadcast({t:"go",...g}, from); roomApplyGo(g); }
+  else if(d.t==="ask"){ const g=cleanGo(d); if(!g) return; const nm=R.people[from].name; const k=RASK.findIndex(x=>x.id===from); if(k>=0) RASK.splice(k,1); RASK.push({id:from,from:nm,g}); if(RASK.length>4) RASK.shift(); renderAsks(); try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){} }
   else if(d.t==="mute"){ R.people[from].muted=!!d.muted; rosterPush(null); roomUI(); }
   return;
  }
@@ -2191,6 +2195,7 @@ function roomData(conn,d){
   roomUI();
  } else if(d.t==="go"){ const g=cleanGo(d); if(g){ g.from=clip(d.from); roomApplyGo(g); } }
  else if(d.t==="full"){ roomFail(T("rmFull")); }
+ else if(d.t==="no"){ toast(ASKL("no2")); }
  else if(d.t==="end"){ roomLeave(true); toast(T("rmEnded")); }
 }
 
@@ -2212,13 +2217,21 @@ function roomApplyGo(g, silent){
  if(!silent && g.from) toast(`${g.from}: ${hlRef(R.hl)}`);
 }
 
-function roomShare(b,c,vs){
+const ASKS={ q:["göstərmək istəyir","хочет показать","wants to show","göstermek istiyor"], ok:["Qəbul et","Принять","Accept","Kabul et"], no:["Rədd et","Отклонить","Decline","Reddet"], sent:["Sorğu otaq sahibinə göndərildi","Запрос отправлен хозяину","Request sent to the host","İstek oda sahibine gönderildi"], no2:["Sorğu rədd edildi","Запрос отклонён","Request declined","İstek reddedildi"] };
+const ASKL=k=>ASKS[k][({az:0,ru:1,en:2,tr:3})[S.lang]||0];
+const RASK=[];
+function renderAsks(){
+ let el=document.getElementById("askBox"); if(!el){ el=document.createElement("div"); el.id="askBox"; el.className="askbox"; document.body.appendChild(el); }
+ el.innerHTML=RASK.map((a,i)=>`<div class="askc"><b>${esc(a.from)} ${esc(ASKL("q"))}</b><span>${esc(hlRef(a.g))}</span><div><button class="ok" data-ask="y${i}">${esc(ASKL("ok"))}</button><button data-ask="n${i}">${esc(ASKL("no"))}</button></div></div>`).join("");
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-ask]"); if(!b) return; const v=b.dataset.ask, i=+v.slice(1), a=RASK[i]; if(!a) return; RASK.splice(i,1); renderAsks();
+ if(v[0]==="y" && R.host && R.st==="live"){ const g=Object.assign({},a.g); g.from=a.from; broadcast({t:"go",...g}); roomApplyGo(g,true); }
+ else if(R.host && a.id) sendTo(a.id,{t:"no"}); });
+function roomShare(b,c,vs,w){
  if(R.st!=="live") return;
- const g={b,c,vs:[...vs].sort((x,y)=>x-y)};
- R.hl=g;
- if(R.host) broadcast({t:"go",...g,from:roomMyName()});
- else sendTo(R.hostId,{t:"go",...g});
- renderRoomBar();
+ const g={b,c,vs:[...vs].sort((x,y)=>x-y)}; if(w) g.w=w;
+ if(R.host){ R.hl=g; broadcast({t:"go",...g,from:roomMyName()}); renderRoomBar(); }
+ else sendTo(R.hostId,{t:"ask",...g});
 }
 function roomOnWay(si,li){
  if(R.st!=="live" || R.applying || !R.host) return;
@@ -2288,6 +2301,7 @@ function roomLeave(silent){
  for(const id in R.calls) dropCall(id);
  roomUnwatch("__me");
  const conns=Object.values(R.conns);
+ RASK.length=0; try{ renderAsks(); }catch(e){}
  Object.assign(R,{st:"idle",host:false,code:"",myId:null,hostId:null,peer:null,stream:null,conns:{},calls:{},people:{},hl:null,err:""});
  if(st) st.getTracks().forEach(t=>t.stop());
  callAudio(false);
