@@ -337,7 +337,7 @@ main.izp{background:linear-gradient(#fffdf7,#f7f0de);color:var(--izink);min-heig
 .izhint{margin:0 0 12px;font-size:13px;color:var(--muted)}
 .izv{border-radius:4px;transition:background .15s}
 .izv.on{background:rgba(214,178,94,.38);box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.izsel{position:static;margin:14px 0 96px;padding:0}.izbs.four{grid-template-columns:repeat(2,1fr)}.askbox{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:90;display:flex;flex-direction:column;gap:8px;max-width:620px;margin-inline:auto}.askc{background:linear-gradient(180deg,#241e14,#12100b);color:#f1dfae;border:1px solid var(--gold);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}.askc b{display:block;font-size:14px;margin-bottom:2px}.askc span{display:block;font-size:17px;color:var(--gold);font-family:var(--f-display);margin-bottom:10px}.askc div{display:flex;gap:8px}.askc button{flex:1;padding:10px;border-radius:12px;font-weight:600;border:1px solid var(--gold-deep);color:#f1dfae}.askc button.ok{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#1a1408}
+.izsel{position:static;margin:14px 0 96px;padding:0}.izbs.four{grid-template-columns:repeat(2,1fr)}.izbar button{padding:8px 5px}.rbp{display:flex;gap:6px;margin-top:5px}.rbav{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:600;background:var(--gold-soft);color:var(--gold);border:1.5px solid transparent;transition:box-shadow .2s,border-color .2s}.rbav.talk{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,178,94,.45)}.izbar .count{padding:0 6px}.askbox{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:90;display:flex;flex-direction:column;gap:8px;max-width:620px;margin-inline:auto}.askc{background:linear-gradient(180deg,#241e14,#12100b);color:#f1dfae;border:1px solid var(--gold);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}.askc b{display:block;font-size:14px;margin-bottom:2px}.askc span{display:block;font-size:17px;color:var(--gold);font-family:var(--f-display);margin-bottom:10px}.askc div{display:flex;gap:8px}.askc button{flex:1;padding:10px;border-radius:12px;font-weight:600;border:1px solid var(--gold-deep);color:#f1dfae}.askc button.ok{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#1a1408}
 .izsel .izc{background:#fbf7ec;color:#2b2417;border:1px solid #d9c694;border-radius:18px;padding:14px;box-shadow:0 -6px 26px rgba(60,45,20,.28)}
 .izh{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .izx{font-size:22px;line-height:1;width:32px;height:32px;color:#776c58}
@@ -466,8 +466,8 @@ body.has-room #app{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom
 body.has-room.has-player #app{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 220px)}
 body.has-player .roombar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 116px)}
 body.has-player .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 118px)}
-body.has-room .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 92px)}
-body.has-room.has-player .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 206px)}
+body.has-room .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 122px)}
+body.has-room.has-player .actionbar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 236px)}
 body.has-room .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 170px)}
 body.has-room.has-player .toast{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 290px)}
 /* ===== LUX 2: qalan səhifələr (yalnız görünüş) ===== */
@@ -1113,7 +1113,7 @@ function renderWayLesson(){
   const cv=chapterVerses(L,r.b,r.c).list.filter(([v])=>!r.a||(v>=r.a&&v<=r.z));
   const body=izVerses(r,i,j), s0=IZ.sel;
   const here=s0&&s0.b===r.b&&s0.c===r.c&&s0.w&&s0.w[0]===i&&s0.w[1]===j;
-  return `<section class="card" style="margin-bottom:14px"><div class="label" style="margin-bottom:8px">${esc(wayLabel(r))}</div>${body}${here?izSelCard():""}
+  return `<section class="card" style="margin-bottom:14px"><div class="label" style="margin-bottom:8px">${esc(wayLabel(r))}</div>${body}
 </section>`;
  }).join("") + wayQ();
  const dn=wayDone(i,j), last=j>=WAY[i].L.length-1;
@@ -1121,9 +1121,21 @@ function renderWayLesson(){
  const ban = wayBanOff ? "" : `<div class="card" style="position:relative;margin-bottom:14px;padding-right:44px;border:1px solid var(--gold)"><button data-wban="1" aria-label="Close" style="position:absolute;top:6px;right:6px;width:34px;height:34px;font-size:22px;line-height:1">×</button>
   <p style="margin:0 0 8px;font-weight:700;line-height:1.5">${esc(WL("ban1"))}</p><p style="margin:0;line-height:1.5">${esc(WL("ban2"))}</p></div>`;
  return topbar(`${j+1}. ${esc(wayTitle(les))}`,{back:true}) + `<main class="page"${izs?' style="padding-bottom:300px"':""}><div>${ban}<p class="izhint">✎ ${esc(IZL("hint"))}</p>${parts}
+  ${IZ.sel&&IZ.sel.w&&IZ.sel.w[0]===i&&IZ.sel.w[1]===j?`<div id="izNote">${izSelCard()}</div>`:""}
   <button class="btn" data-wdone="${i}.${j}">${esc(dn?WL("undo"):WL("done"))}</button>
   <div class="pager" style="margin-top:14px"><button data-lesson="${i}.${j-1}" ${j>0?"":"disabled"}>${I.left}${esc(T("prev"))}</button><button data-lesson="${i}.${j+1}" ${last?"disabled":""}>${esc(T("next"))}${I.right}</button></div>
- </div></main>${izs}`;
+ </div></main>${izBar(i,j)}`;
+}
+function izBar(i,j){
+ const s=IZ.sel; if(!s||!s.w||s.w[0]!==i||s.w[1]!==j||!s.vs.size) return "";
+ const vs=[...s.vs].sort((a,b)=>a-b), allFav=vs.every(v=>S.favs.some(f=>f.k===favKey(S.lang,s.b,s.c,v)));
+ return `<div class="actionbar izbar"><div class="inner"><span class="count">${vs.length}</span>
+  ${R.st==="live"?`<button data-iz="room">${I.live}${esc(T("rmShowAll"))}</button>`:""}
+  <button data-iz="bfav">${allFav?I.starF:I.star}${esc(allFav?T("unfav"):T("fav"))}</button>
+  <button data-iz="bcopy">${I.copy}${esc(T("copy"))}</button>
+  <button data-iz="bshare">${I.share}${esc(T("share"))}</button>
+  <button data-iz="bnote"><span style="font-size:18px;line-height:20px;color:var(--gold)">✎</span>${esc(IZL("write"))}</button>
+  <button data-iz="clr">${I.x}${esc(T("clear"))}</button></div></div>`;
 }
 
 
@@ -1165,14 +1177,15 @@ function izVerses(r,si,li){
  const cv=chapterVerses(S.lang,r.b,r.c).list.filter(([v])=>!r.a||(v>=r.a&&v<=r.z));
  if(!cv.length) return `<p class="muted">${esc(T("noText"))}</p>`;
  const s=IZ.sel;
- return `<div class="lord">${cv.map(([v,t])=>{ const on=s&&s.b===r.b&&s.c===r.c&&s.w&&s.w[0]===si&&s.w[1]===li&&s.vs.has(v); return `<span class="izv${on?" on":""}" data-izv="${r.b}.${r.c}.${v}.${si}.${li}"><sup>${v}</sup>${esc(t)} </span>`; }).join("")}</div>`;
+ const lv=(R.hl&&R.st==="live"&&R.hl.w&&R.hl.w[0]===si&&R.hl.w[1]===li&&R.hl.b===r.b&&R.hl.c===r.c)?R.hl.vs:[];
+ return `<div class="verses">${cv.map(([v,t])=>{ const on=s&&s.b===r.b&&s.c===r.c&&s.w&&s.w[0]===si&&s.w[1]===li&&s.vs.has(v); return `<span class="v izv${on?" sel":""}${lv.includes(v)?" live":""}" data-izv="${r.b}.${r.c}.${v}.${si}.${li}"><sup>${v}</sup>${esc(t)}</span>`; }).join("")}</div>`;
 }
 function izSelCard(){
  const d=izSelData(); if(!d) return "";
  const bt=(a,ic,t,s)=>`<button class="izb" data-iz="${a}"><span class="ic">${ic}</span><b>${esc(t)}</b><i>${esc(s)}</i></button>`;
  return `<div class="izsel izp"><div class="izc"><div class="izh">📖 ${esc(IZL("sel"))} <button class="izx" data-iz="clr" aria-label="${esc(IZL("clear"))}">×</button></div>
   <div class="izref">${esc(d.ref)}</div><div class="iztx">${esc(d.txt.length>260?d.txt.slice(0,260)+"…":d.txt)}</div>
-  <div class="izbs${R.st==="live"?" four":""}">${bt("new","✎",IZL("write"),IZL("wsub"))}${bt("newvoice","🎙",IZL("voice"),IZL("vsub"))}${bt("shr","⤴",IZL("share"),IZL("ssub"))}${R.st==="live"?bt("room","🔊",T("rmShowAll"),R.host?IZL("rsubH"):IZL("rsubM")):""}</div>
+  <div class="izbs">${bt("new","✎",IZL("write"),IZL("wsub"))}${bt("newvoice","🎙",IZL("voice"),IZL("vsub"))}${bt("shr","⤴",IZL("share"),IZL("ssub"))}</div>
   ${IZ.pick?`<div class="izpick"><button data-iz="shtxt">${esc(IZL("asText"))}</button><button data-iz="shimg">${esc(IZL("asImg"))}</button></div>`:""}</div></div>`;
 }
 function izDate(t){ try{ return new Date(t).toLocaleDateString(({az:"az-AZ",ru:"ru-RU",en:"en-GB",tr:"tr-TR"})[S.lang],{day:"numeric",month:"long",year:"numeric"}); }catch(e){ return new Date(t).toISOString().slice(0,10); } }
@@ -1278,13 +1291,16 @@ document.addEventListener("click",e=>{
  const [b,c,v,si,li]=s.dataset.izv.split(".").map(Number); const cur=IZ.sel;
  if(!cur||cur.b!==b||cur.c!==c||!cur.w||cur.w[0]!==si||cur.w[1]!==li) IZ.sel={w:[si,li],b,c,vs:new Set([v])}; else { cur.vs.has(v)?cur.vs.delete(v):cur.vs.add(v); if(!cur.vs.size) IZ.sel=null; }
  IZ.pick=false; render(false);
- setTimeout(()=>{ const el=document.querySelector(".izsel"); if(el) el.scrollIntoView({block:"center",behavior:"smooth"}); },60);
 });
-function izAct(d,btn){
+async function izAct(d,btn){
  const a=d.iz;
  if(a==="new") return izNew(false);
  if(a==="newvoice") return izNew(true);
  if(a==="room"){ const x=izSelData(); if(!x) return; roomShare(x.b,x.c,x.vs,x.w); toast(R.host?T("rmShared"):ASKL("sent")); IZ.sel=null; IZ.pick=false; return render(false); }
+ if(a==="bfav"){ const x=IZ.sel; if(!x) return; const vs=[...x.vs], L=S.lang, all=vs.every(v=>S.favs.some(f=>f.k===favKey(L,x.b,x.c,v)));
+  if(all){ vs.forEach(v=>toggleFav(L,x.b,x.c,v)); toast(T("removed")); } else { vs.forEach(v=>toggleFav(L,x.b,x.c,v,true)); toast(T("added")); } return render(false); }
+ if(a==="bcopy"){ const x=IZ.sel; if(!x) return; const ok=await copyText(formatShare(S.lang,x.b,x.c,[...x.vs].sort((p,q)=>p-q))); toast(ok?T("copied"):T("copyFail")); return; }
+ if(a==="bshare"||a==="bnote"){ if(a==="bshare") IZ.pick=true; render(false); setTimeout(()=>{ const el=document.getElementById("izNote"); if(el) el.scrollIntoView({block:"center",behavior:"smooth"}); },80); return; }
  if(a==="clr"){ IZ.sel=null; IZ.pick=false; return render(false); }
  if(a==="shr"){ const x=izSelData(); if(x&&x.vs.length>12){ toast(IZL("tooMany")); return; } IZ.pick=!IZ.pick; return render(false); }
  if(a==="shtxt"){ const x=izSelData(); if(x) izShareText(Object.assign({lang:S.lang},x)); IZ.pick=false; return render(false); }
@@ -1552,7 +1568,7 @@ function bannerSlides(){ const s=[]; BANNERS.forEach(v=>{ s.push({t:v.type==="im
 function bfit(x){ const p=x.pos==null?50:x.pos, z=x.zoom||100; return `object-position:50% ${p}%;transform:scale(${z/100});transform-origin:50% ${p}%;`; }
 function bannerHTML(img,style){
  const sl=bannerSlides();
- return `<div class="ban" style="position:relative;overflow:hidden;background:#000;${style}">${sl.map((x,i)=>x.t==="l"
+ return `<div class="ban" style="position:relative;overflow:hidden;background:#14110b url(${HERO}) center/cover no-repeat;${style}">${sl.map((x,i)=>x.t==="l"
   ?`<img class="bs" alt="İman Media" src="${img}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:${i===BANI%sl.length?1:0};transition:opacity .9s">`
   :x.t==="i"?`<img class="bs" alt="" src="${esc(x.src)}" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;${bfit(x)}opacity:${i===BANI%sl.length?1:0};transition:opacity .9s">`:`<video class="bs" src="${esc(x.src)}" muted loop playsinline preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onloadeddata="this.dataset.r=1;bannerApply()" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;${bfit(x)}opacity:${i===BANI%sl.length?1:0};transition:opacity .9s"></video>`).join("")}</div>`;
 }
@@ -1991,7 +2007,7 @@ function roomSpeakTick(){
  const now=Date.now(), spk=[];
  for(const k in RSPK){ const w=RSPK[k]; try{ w.an.getByteTimeDomainData(w.buf); let s=0; for(let i=0;i<w.buf.length;i++){ const v=(w.buf[i]-128)/128; s+=v*v; } const rms=Math.sqrt(s/w.buf.length); if(rms>0.025) w.last=now; }catch(e){} 
   if(now-w.last<450){ const pid=k==="__me"?R.myId:k; if(pid) spk.push(pid); } }
- document.querySelectorAll(".person[data-pid]").forEach(el=>el.classList.toggle("talk",spk.includes(el.dataset.pid)));
+ document.querySelectorAll(".person[data-pid],.rbav[data-pid]").forEach(el=>el.classList.toggle("talk",spk.includes(el.dataset.pid)));
  const sub=document.getElementById("rbSub"); if(sub){ const nm=spk.filter(id=>R.people[id]).slice(0,2).map(id=>clip(R.people[id].name)); if(nm.length){ sub.textContent="🎙 "+nm.join(", "); sub.classList.add("spk-on"); } else { sub.textContent=sub.dataset.t||""; sub.classList.remove("spk-on"); } }
 }
 setInterval(roomSpeakTick,200);
@@ -2045,7 +2061,7 @@ function renderRoomBar(){
  document.body.classList.add("has-room"); el.hidden=false;
  const n=Object.keys(R.people).length;
  const sub = R.st==="live" ? (R.hl ? hlRef(R.hl) : T("rmNothing")) : T("rmConnecting");
- el.innerHTML=`<div class="in"><button class="rb-t" data-go="room"><span class="live-dot"></span><span style="min-width:0"><b>${esc(T("rmLive"))}${R.code?" · "+esc(R.code):""}${n?" · "+n+" "+esc(T("rmPersons")):""}</b><span id="rbSub" data-t="${esc(sub)}">${esc(sub)}</span></span></button>
+ el.innerHTML=`<div class="in"><button class="rb-t" data-go="room"><span class="live-dot"></span><span style="min-width:0"><b>${esc(T("rmLive"))}${R.code?" · "+esc(R.code):""}${n?" · "+n+" "+esc(T("rmPersons")):""}</b><span id="rbSub" data-t="${esc(sub)}">${esc(sub)}</span><div class="rbp">${Object.keys(R.people).slice(0,6).map(id=>{ const p=R.people[id], ph=cleanPhoto(p.photo), nm=clip(p.name); return ph?`<img class="rbav" data-pid="${esc(id)}" src="${esc(ph)}" referrerpolicy="no-referrer" alt="" title="${esc(nm)}">`:`<i class="rbav" data-pid="${esc(id)}" title="${esc(nm)}">${esc(nm.charAt(0).toUpperCase())}</i>`; }).join("")}</div></span></button>
   <button class="rbtn ${R.muted?"off":""}" data-rm="mute" aria-label="${esc(R.muted?T("rmUnmute"):T("rmMute"))}">${R.muted?I.micOff:I.mic}</button>
   <button class="rbtn end" data-rm="leave" aria-label="${esc(T("rmLeave"))}">${I.phoneOff}</button></div>`;
 }
@@ -2201,7 +2217,7 @@ function roomData(conn,d){
 
 function cleanGo(d){
  let b=+d.b, c=+d.c;
- if(Array.isArray(d.w)){ b=0; c=1; }
+ if(Array.isArray(d.w) && !(Number.isInteger(b)&&b>=0&&b<BOOKS.length&&Number.isInteger(c)&&c>=1)){ b=0; c=1; }
  if(!Number.isInteger(b) || b<0 || b>=BOOKS.length || !Number.isInteger(c) || c<1 || c>200) return null;
  const vs=(Array.isArray(d.vs)?d.vs:[]).map(Number).filter(v=>Number.isInteger(v)&&v>0&&v<200).slice(0,60).sort((x,y)=>x-y);
  const g={b,c,vs};
@@ -2425,7 +2441,7 @@ document.addEventListener("click", async e=>{
  if(d.sel){
   const {b,c}=view, L=S.lang, vs=[...sel].sort((a,b)=>a-b);
   if(d.sel==="clear"){ sel=new Set(); return render(false); }
-  if(d.sel==="room"){ roomShare(b,c,vs); toast(T("rmShared")); sel=new Set(); return render(false); }
+  if(d.sel==="room"){ roomShare(b,c,vs); toast(R.host?T("rmShared"):ASKL("sent")); sel=new Set(); return render(false); }
   if(d.sel==="copy"){ const ok=await copyText(formatShare(L,b,c,vs)); toast(ok?T("copied"):T("copyFail")); sel=new Set(); return render(false); }
   if(d.sel==="share"){ await shareText(formatShare(L,b,c,vs)); sel=new Set(); return render(false); }
   if(d.sel==="fav"){ const allFav=vs.every(v=>S.favs.some(f=>f.k===favKey(L,b,c,v)));
