@@ -1344,6 +1344,27 @@ const AS={
  chgPhoto:["Şəkli dəyiş","Сменить фото","Change photo","Fotoğrafı değiştir"], photoOk:["Şəkil dəyişdi ✓","Фото изменено ✓","Photo updated ✓","Fotoğraf güncellendi ✓"],
  dlFail:["Səs yüklənmədi","Не удалось загрузить голос","Could not load voice","Ses yüklenemedi"]
 };
+Object.assign(AS,{
+ pol:["Gizlilik siyasəti","Политика конфиденциальности","Privacy policy","Gizlilik politikası"],
+ del:["Hesabımı və məlumatlarımı sil","Удалить мой аккаунт и данные","Delete my account and data","Hesabımı ve verilerimi sil"],
+ delq:["Əminsən? Silmək üçün 6 saniyə ərzində yenidən toxun","Уверены? Нажмите ещё раз в течение 6 секунд","Are you sure? Tap again within 6 seconds","Emin misin? 6 saniye içinde tekrar dokun"],
+ delok:["Hesab və məlumatlar silindi","Аккаунт и данные удалены","Account and data deleted","Hesap ve veriler silindi"],
+ delno:["Silmək alınmadı. İnterneti yoxlayıb yenidən cəhd et","Не удалось удалить. Проверьте интернет и повторите","Could not delete. Check your internet and try again","Silinemedi. İnterneti kontrol edip tekrar dene"],
+ delnote:["Bu, Google hesabına yazılmış bütün məlumatı (qeydlər, seçilmişlər, tarixçə, profil) həmişəlik silir. Telefondakı yerli məlumat qalır.","Все данные, сохранённые в аккаунте (заметки, избранное, история, профиль), будут удалены навсегда. Данные на телефоне останутся.","All data saved to your account (notes, favorites, history, profile) is deleted permanently. Local data on your phone stays.","Hesaba kaydedilen tüm veriler (notlar, favoriler, geçmiş, profil) kalıcı olarak silinir. Telefondaki yerel veriler kalır."]
+});
+const PRIVACY="https://necatigasanli-cloud.github.io/imanli-bibliya/privacy.html";
+let accDelAt=0;
+async function accDelete(){
+ if(!ACC.u) return;
+ if(Date.now()-accDelAt>6000){ accDelAt=Date.now(); toast(AL("delq")); return; }
+ accDelAt=0;
+ try{
+  const t=await accToken(); if(!t) throw 0; const uid=ACC.u.uid;
+  const r=await fetch(FB.db+"/users/"+encodeURIComponent(uid)+".json?auth="+encodeURIComponent(t),{method:"DELETE"}); if(!r.ok) throw 0;
+  await fetch("https://identitytoolkit.googleapis.com/v1/accounts:delete?key="+FBKEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:t})}).catch(()=>{});
+  ACC.u=null; accSave(); toast(AL("delok")); render(false);
+ }catch(e){ toast(AL("delno")); }
+}
 const AL=k=>{ const a=AS[k]; const i=({az:0,ru:1,en:2,tr:3})[S.lang]; return a?(a[i]||a[0]):k; };
 const ACC={ u:null, busy:false, st:"" };
 try{ ACC.u=JSON.parse(localStorage.getItem("imanli.acc")||"null"); }catch(e){}
@@ -1473,7 +1494,9 @@ function renderProfile(){
  if(u) body=`<div class="izcard" style="text-align:center">${av}
    <button class="izlink" style="margin-top:10px" data-acc="photo">${esc(AL("chgPhoto"))}</button>
    <div class="field" style="text-align:left;margin-top:14px"><label class="lb" for="pfName">${esc(AL("name"))}</label><input class="inp" id="pfName" maxlength="30" autocomplete="name" value="${esc(u.name||"")}"><div class="small muted" style="margin-top:6px">${esc(AL("nameHint"))}</div></div>
-   <button class="izbtn" style="margin-top:12px" data-acc="out">${esc(AL("out"))}</button></div>`;
+   <button class="izbtn" style="margin-top:12px" data-acc="out">${esc(AL("out"))}</button>
+   <button class="izlink" style="margin-top:18px;color:#a33" data-acc="del">${esc(AL("del"))}</button><div class="small muted" style="margin-top:6px">${esc(AL("delnote"))}</div>
+   <button class="izlink" style="margin-top:14px" data-pol="1">${esc(AL("pol"))}</button></div>`;
  else body=`<div class="izcard" style="text-align:center"><div style="font-size:34px;color:#b8913e;margin-bottom:8px">✦</div><p style="margin:0 0 16px;line-height:1.6">${esc(AL("intro"))}</p>
    <button class="izbtn gold" style="width:100%" data-acc="in" ${ACC.busy?"disabled":""}>${esc(ACC.busy?"…":AL("in"))}</button></div>`;
  return topbar(esc(AL("prof")),{back:true})+`<main class="page izp"><div>${body}</div></main>`;
@@ -1698,7 +1721,8 @@ function renderAbout(){
   <div class="nm">İMANLI BİBLİYA</div><div class="label" style="color:var(--text)">Bərdə Xidməti Qrup</div>
   <div style="font-family:var(--f-display);color:var(--gold);font-size:18px">Necati Gasan</div>
   <i>“${esc(T("motto"))}”</i>
-  <div class="small" style="margin-top:10px">${esc(T("version"))}</div></div></main>`;
+  <div class="small" style="margin-top:10px">${esc(T("version"))}</div>
+  <button class="izlink" style="margin-top:12px" data-pol="1">${esc(AL("pol"))}</button></div></main>`;
 }
 
 /* ===================== FREE İNCİL REQUEST ===================== */
@@ -2454,7 +2478,8 @@ document.addEventListener("click", async e=>{
  if(d.ext!=null){ return openUrl(d.ext); }
  if(d.tool!=null){ return go({name:"tool",id:d.tool}); }
  if(d.yt!=null){ return openUrl("https://www.youtube.com/watch?v="+d.yt); }
- if(d.acc){ if(d.acc==="in") return accSignIn(); if(d.acc==="out") return accOut(); if(d.acc==="photo") return accPickPhoto(); }
+ if(d.acc){ if(d.acc==="in") return accSignIn(); if(d.acc==="out") return accOut(); if(d.acc==="photo") return accPickPhoto(); if(d.acc==="del") return accDelete(); }
+ if(d.pol!=null){ openUrl(PRIVACY); return; }
  if(d.iz){ return izAct(d,t); }
  if(d.wban!=null){ wayBanOff=true; return render(false); }
  if(d.way!=null){ return go({name:"waySeries",s:+d.way}); }
