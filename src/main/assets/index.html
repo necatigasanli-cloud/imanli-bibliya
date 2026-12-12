@@ -416,6 +416,13 @@ main.izp{background:linear-gradient(#fffdf7,#f7f0de);color:var(--izink);min-heig
 .v.sel{background:linear-gradient(160deg,rgba(214,178,94,.24),rgba(214,178,94,.08)),var(--surface);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(214,178,94,.28)}
 .v.live{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold),0 0 20px rgba(214,178,94,.3)}
 .v.fav::before{left:auto;right:12px;top:12px;width:8px;height:8px;box-shadow:0 0 10px var(--gold)}
+/* Ardıcıl oxu: ayələr kart yox, axan mətn */
+.verses{max-width:65ch;line-height:1.85}
+.v{display:inline;padding:2px 3px;margin:0;min-height:0;border:0;border-radius:6px;background:none;box-shadow:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.v::after{content:" "}
+.v sup{position:static;display:inline;width:auto;height:auto;margin:0 4px 0 2px;border:0;border-radius:0;background:none;box-shadow:none;font-family:var(--f-ui);font-size:.58em;font-weight:600;color:var(--gold);vertical-align:.5em}
+.v.sel,.v.live{background:var(--gold-soft);border:0;box-shadow:none}
+.v.fav::before{left:-4px;right:auto;top:.7em;width:5px;height:5px;box-shadow:none}
 .pager button,.gift,.gift.small{border-radius:16px}
 .pager button{border-color:var(--ring);background:var(--glass),var(--surface)}
 :root:not([data-skin]) .actionbar .inner{border-radius:22px;background:linear-gradient(160deg,#241e14,#12100b);box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 24px rgba(214,178,94,.16)}
@@ -1696,7 +1703,7 @@ function renderAbout(){
 
 /* ===================== FREE İNCİL REQUEST ===================== */
 // Requests go to a private Telegram group through a bot. Fill in once the bot exists:
-const TG = { token: "9060020476:AAGMzRmOZY7AajfjjfSmqUNKIG0n7nqk3gM", chat: "-1005842138808" };
+const TGW = "https://imanli.necatigasanli.workers.dev/tg"; // Telegram açarı yalnız Cloudflare-də saxlanılır
 const CITIES = ["Bakı","Gəncə","Sumqayıt","Mingəçevir","Naxçıvan","Şirvan","Lənkəran","Şəki","Yevlax","Naftalan","Xankəndi","Şuşa",
  "Abşeron","Ağcabədi","Ağdam","Ağdaş","Ağstafa","Ağsu","Astara","Babək","Balakən","Beyləqan","Bərdə","Biləsuvar","Cəbrayıl","Cəlilabad","Culfa",
  "Daşkəsən","Füzuli","Gədəbəy","Goranboy","Göyçay","Göygöl","Hacıqabul","İmişli","İsmayıllı","Kəlbəcər","Kəngərli","Kürdəmir","Laçın","Lerik",
@@ -1706,15 +1713,11 @@ let reqDone = null; // "ok" | "pending" after submit
 const outbox = { get(){ return store.get("imanli.outbox",[]); }, set(v){ store.set("imanli.outbox",v); } };
 
 // If Telegram turns the group into a supergroup, its id changes; the app learns the new id and keeps sending.
-async function tgSend(text, retry=true){
- if(!TG.token || !TG.chat) return false;
- const chat = store.get("imanli.tgChat", TG.chat);
+async function tgSend(text){
  try{
-  const r = await fetch(`https://api.telegram.org/bot${TG.token}/sendMessage`, { method:"POST", body:new URLSearchParams({chat_id:chat, text}) });
+  const r = await fetch(TGW, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text}) });
   const j = await r.json().catch(()=>({}));
-  const moved = j && j.parameters && j.parameters.migrate_to_chat_id;
-  if(moved && retry){ store.set("imanli.tgChat", String(moved)); return tgSend(text, false); }
-  return r.ok && j.ok !== false;
+  return r.ok && j.ok===true;
  }catch(e){ return false; }
 }
 // İncil müraciətləri Firebase-ə də yazılır (admin proqramı oradan oxuyur). Telegram bildirişi qalır.
