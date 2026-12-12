@@ -27,6 +27,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import android.os.Handler;
+import android.os.Looper;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 import androidx.core.content.ContextCompat;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -46,8 +54,31 @@ public class MainActivity extends Activity {
     private WebView web;
     private PermissionRequest pending;
     private ValueCallback<Uri[]> fileCallback;
+    private static final int GS_CODE = 3;
+    private boolean gsDone = false;
+    private boolean gsFell = false;
+    private String gsClient = "";
+    private android.os.CancellationSignal gsCancel;
+
+    // Ehtiyat yol: klassik Google girişi (Credential Manager cavab verməyən telefonlar üçün)
+    private void gsClassic() {
+        if (gsFell || gsDone) return;
+        gsFell = true;
+        try {
+            GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestIdToken(gsClient).requestEmail().build();
+            final GoogleSignInClient c = GoogleSignIn.getClient(this, gso);
+            c.signOut().addOnCompleteListener(t -> {
+                try { startActivityForResult(c.getSignInIntent(), GS_CODE); }
+                catch (Exception e) { gsResult("", "klassik2"); }
+            });
+        } catch (Exception e) {
+            gsResult("", "klassik");
+        }
+    }
 
     private void gsResult(String token, String err) {
+        gsDone = true;
         final String js = "window.onGoogleSignIn&&window.onGoogleSignIn(\"" + token.replace("\\", "").replace("\"", "") + "\",\"" + err.replace("\"", "'") + "\")";
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
@@ -155,6 +186,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void googleSignIn(String clientId) {
             runOnUiThread(() -> {
+                gsDone = false;
+                gsFell = false;
+                gsClient = clientId;
+                // Etibarlılıq üçün yalnız klassik Google girişi istifadə olunur (bütün telefonlarda işləyir)
+                gsClassic();
+                if (true) return;
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    if (!gsDone && !gsFell) {
+                        try { if (gsCancel != null) gsCancel.cancel(); } catch (Exception e) { }
+                        gsClassic();
+                    }
+                }, 15000);
                 try {
                     GetGoogleIdOption opt = new GetGoogleIdOption.Builder()
                             .setFilterByAuthorizedAccounts(false)
@@ -162,11 +205,13 @@ public class MainActivity extends Activity {
                             .build();
                     GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opt).build();
                     CredentialManager cm = CredentialManager.create(MainActivity.this);
-                    cm.getCredentialAsync(MainActivity.this, req, new android.os.CancellationSignal(),
+                    gsCancel = new android.os.CancellationSignal();
+                    cm.getCredentialAsync(MainActivity.this, req, gsCancel,
                             ContextCompat.getMainExecutor(MainActivity.this),
                             new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                                 @Override
                                 public void onResult(GetCredentialResponse r) {
+                                    if (gsFell) return;
                                     try {
                                         Credential c = r.getCredential();
                                         if (c instanceof CustomCredential
@@ -183,11 +228,14 @@ public class MainActivity extends Activity {
 
                                 @Override
                                 public void onError(GetCredentialException e) {
-                                    gsResult("", String.valueOf(e.getType()));
+                                    if (gsFell) return;
+                                    String ty = String.valueOf(e.getType());
+                                    if (ty.toLowerCase().contains("cancel")) gsResult("", "cancel");
+                                    else gsClassic();
                                 }
                             });
                 } catch (Exception e) {
-                    gsResult("", "baslama");
+                    gsClassic();
                 }
             });
         }
@@ -267,6 +315,19 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == GS_CODE) {
+            try {
+                Task<GoogleSignInAccount> t = GoogleSignIn.getSignedInAccountFromIntent(data);
+                GoogleSignInAccount a = t.getResult(ApiException.class);
+                String id = a.getIdToken();
+                gsResult(id == null ? "" : id, id == null ? "notoken" : "");
+            } catch (ApiException e) {
+                gsResult("", "gms" + e.getStatusCode());
+            } catch (Exception e) {
+                gsResult("", "gmsx");
+            }
+            return;
+        }
         if (requestCode == FILE_CODE && fileCallback != null) {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
             fileCallback = null;
