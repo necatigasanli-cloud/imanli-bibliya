@@ -1384,10 +1384,12 @@ function accSignIn(){
  if(ACC.busy) return;
  if(!(window.AndroidBridge&&AndroidBridge.googleSignIn)){ toast(AL("onlyApp")); return; }
  ACC.busy=true; render(false);
+ clearTimeout(ACC.bt); ACC.bt=setTimeout(()=>{ if(ACC.busy){ ACC.busy=false; toast(AL("failIn")+" (vaxt)"); render(false); } },45000);
  try{ AndroidBridge.googleSignIn(GCID); }catch(e){ ACC.busy=false; toast(AL("failIn")); render(false); }
 }
 window.onGoogleSignIn=async function(idTok,err){
- if(!idTok){ ACC.busy=false; toast(AL("failIn")); render(false); return; }
+ clearTimeout(ACC.bt);
+ if(!idTok){ ACC.busy=false; toast(AL("failIn")+(err?" ("+String(err).split(".").pop().slice(0,40)+")":"")); render(false); return; }
  try{
   const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key="+FBKEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postBody:"id_token="+idTok+"&providerId=google.com",requestUri:"http://localhost",returnIdpCredential:true,returnSecureToken:true})});
   if(!r.ok) throw new Error(r.status); const j=await r.json();
