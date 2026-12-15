@@ -797,7 +797,7 @@ function verseText(L,b,c,v){
 }
 function chapterVerses(L,b,c){
  const bb=BIBLES[L];
- if(bb && bb[b] && bb[b][c-1]) return {full:true, list:bb[b][c-1].map((t,i)=>[i+1,t])};
+ if(bb && bb[b] && bb[b][c-1]) return {full:true, list:bb[b][c-1].map((t,i)=>[i+1,t]).filter(x=>x[1])};
  const pre=`${b}:${c}:`, list=[];
  for(const k in DEMO[L]) if(k.startsWith(pre)) list.push([+k.slice(pre.length), DEMO[L][k]]);
  list.sort((a,b)=>a[0]-b[0]);
@@ -1724,7 +1724,8 @@ function renderAbout(){
   <div style="font-family:var(--f-display);color:var(--gold);font-size:18px">Necati Gasan</div>
   <i>“${esc(T("motto"))}”</i>
   <div class="small" style="margin-top:10px">${esc(T("version"))}</div>
-  <button class="izlink" style="margin-top:12px" data-pol="1">${esc(AL("pol"))}</button></div></main>`;
+  <button class="izlink" style="margin-top:12px" data-pol="1">${esc(AL("pol"))}</button>
+  <div class="small" style="margin-top:14px;opacity:.7;line-height:1.5">Azərbaycan dilində Müqəddəs Kitab © 2008 Müqəddəs Kitab Şirkəti / Institute for Bible Translation. CC BY-NC-ND.</div></div></main>`;
 }
 
 /* ===================== FREE İNCİL REQUEST ===================== */
@@ -2577,6 +2578,7 @@ async function loadBundled(L){
  // In the Android build, bible_az.json / bible_ru.json can ship inside the app's assets.
  try{ const r=await fetch(`bible_${L}.json`,{cache:"no-store"}); if(!r.ok) return null; const bb=parseBibleJSON(await r.text()); if(bb){ await DB.put(L,bb); } return bb; }catch(e){ return null; }
 }
+const BIBVER_AZ="2008b";
 let LOADING=true;
 const idle = ms => new Promise(r=>setTimeout(r,ms));
 async function boot(){
@@ -2587,7 +2589,10 @@ async function boot(){
  const order=[S.lang, ...["az","ru","en","tr"].filter(x=>x!==S.lang)];
  for(let i=0;i<order.length;i++){
   const L=order[i];
-  BIBLES[L] = (ok ? await DB.get(L) : null) || await loadBundled(L);
+  let bb0=null;
+  if(L==="az"){ let sv=null; try{ sv=localStorage.getItem("bibver_az"); }catch(e){}
+   if(sv!==BIBVER_AZ){ bb0=await loadBundled(L); if(bb0){ try{ localStorage.setItem("bibver_az",BIBVER_AZ); }catch(e){} } } }
+  BIBLES[L] = bb0 || (ok ? await DB.get(L) : null) || await loadBundled(L);
   if(i===0){ LOADING=false; render(false); }
   await idle(60);
  }
