@@ -1622,7 +1622,7 @@ function updCard(){
 
 /* ===== Canlı bannerlər (İman Media) ===== */
 (function(){ const st=document.createElement("style"); st.textContent=".ban video::-webkit-media-controls,.ban video::-webkit-media-controls-start-playback-button,.ban video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}"; document.head.appendChild(st); })();
-let BANNERS=[]; try{ BANNERS=JSON.parse(localStorage.getItem("imanli.banners")||"[]").filter(x=>x&&x.url); }catch(e){}
+let BANNERS=[]; try{ localStorage.removeItem("imanli.banners"); localStorage.removeItem("imanli.blogo"); }catch(e){} /* canlı bannerlər söndürülüb: video yüklənmir */
 let BLOGO=true; try{ BLOGO=localStorage.getItem("imanli.blogo")!=="0"; }catch(e){}
 async function loadBanners(){
  try{ const r=await fetch(FB.db+"/banners.json"); if(!r.ok) return; const o=(await r.json())||{}; const lg=!(o._cfg&&o._cfg.logo===false); const lgChg=lg!==BLOGO; BLOGO=lg; try{ localStorage.setItem("imanli.blogo",lg?"1":"0"); }catch(e){}
@@ -1632,7 +1632,7 @@ async function loadBanners(){
   if(!same||lgChg){ BANI=0; if(typeof render==="function") render(); }
  }catch(e){}
 }
-setTimeout(loadBanners,1500); setInterval(loadBanners,10*60*1000);
+/* loadBanners söndürülüb */
 let BANI=0;
 function bannerSlides(){ const s=[]; BANNERS.forEach(v=>{ s.push({t:v.type==="image"?"i":"v",src:v.url,pos:v.pos==null?50:v.pos,zoom:v.zoom||100}); if(BLOGO) s.push({t:"l"}); }); if(!s.length) s.push({t:"l"}); return s; }
 function bfit(x){ const p=x.pos==null?50:x.pos, z=x.zoom||100; return `object-position:50% ${p}%;transform:scale(${z/100});transform-origin:50% ${p}%;`; }
