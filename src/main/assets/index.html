@@ -496,6 +496,12 @@ textarea.prayer:focus,.inp:focus,.iznta:focus{border-color:var(--gold);box-shado
 :root:not([data-skin]) .izb b,:root:not([data-skin]) .izref,:root:not([data-skin]) .izgrp,:root:not([data-skin]) .izb .ic{color:var(--gold)}
 :root:not([data-skin]) .pini{background:rgba(214,178,94,.1);color:var(--gold)}
 .pav{border-color:var(--gold);box-shadow:0 0 22px rgba(214,178,94,.35)}
+
+/* Tünd tema: bəzi Android telefonlarda ekranın altında boz/pozulmuş zolaq yaranmasın */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not([data-skin]) body::before,:root:not([data-skin]) .topbar{background:#0a0907}
+.tabbar::before{display:none}
+:root:not([data-skin]) .tabbar{box-shadow:none}
 </style>
 
 <div id="splash" aria-label="İMANLI BİBLİYA">
