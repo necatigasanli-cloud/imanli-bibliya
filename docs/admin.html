@@ -52,7 +52,7 @@ function draw(){
 $("q").oninput=draw;
 $("stats").onclick=e=>{const b=e.target.closest("button"); if(b){filter=filter===b.dataset.f?"":b.dataset.f; draw();}};
 $("list").onchange=e=>{const id=e.target.dataset.id; if(id) ref.child(id).update({status:e.target.value}).catch(()=>$("msg").textContent="Status yadda saxlanmadı.");};
-$("in").onsubmit=e=>{e.preventDefault(); auth.signInWithEmailAndPassword(($("un").value.includes("@")?$("un").value.trim():$("un").value.trim().toLowerCase()+"@imanli.admin"),$("pw").value).then(()=>$("pw").value="").catch(()=>$("msg").textContent="İstifadə adı və ya parol səhvdir.");};
+$("in").onsubmit=e=>{e.preventDefault(); auth.signInWithEmailAndPassword(($("un").value.includes("@")?$("un").value.trim():$("un").value.trim().toLowerCase()+"@imanli.admin"),$("pw").value).then(()=>$("pw").value="").catch(e=>$("msg").textContent="Giriş alınmadı: "+e.code);};
 $("out").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{
   ref.off(); data={}; $("list").innerHTML=""; $("in").hidden=!!u; $("panel").hidden=!u; const name=u?String(u.email).split("@")[0]:""; $("msg").textContent=name;
