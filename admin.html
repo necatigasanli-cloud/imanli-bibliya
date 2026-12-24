@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>İncil müraciətləri</title>
+<style>
+:root{--g:#e7bd62;--g2:#b8862f;--line:rgba(231,189,98,.28);color-scheme:dark}
+body{margin:0 auto;max-width:640px;min-height:100vh;padding:18px;background:radial-gradient(120% 50% at 50% 0,#33270f,#070605 70%) #070605;color:#f7f3ea;font:15px/1.6 system-ui,sans-serif}
+h1{margin:6px 0 2px;text-align:center;font:600 28px Georgia,serif;color:var(--g)}
+.sub{text-align:center;margin:0 0 16px;color:#a89f8c;font:italic 14px Georgia,serif}
+#msg{text-align:center;color:#a89f8c}
+button,select,input,a.b{font:inherit;border-radius:999px;border:1px solid var(--line);padding:10px 16px;background:#14110b;color:#f7f3ea;text-decoration:none}
+input{width:100%;box-sizing:border-box}
+form button{width:100%;background:linear-gradient(#ffdc82,var(--g2));color:#181004;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats button{border-radius:16px;padding:10px 4px;font-size:12px}.stats b{display:block;font:600 26px Georgia,serif;color:var(--g)}
+.stats button.on{border-color:var(--g);box-shadow:0 0 16px rgba(231,189,98,.4)}
+.c{margin-top:14px;padding:16px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(145deg,#1c1710,#0d0b08);box-shadow:0 10px 24px #000a;overflow-wrap:anywhere}
+.c.new{border-color:var(--g)}
+.h{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffdc82,var(--g2));color:#181004;font:700 20px Georgia,serif}
+.h b{display:block;font:600 19px Georgia,serif}.h small,.c>small{color:#a89f8c}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.r a{border-color:var(--g2);color:var(--g)}
+#out{display:block;margin:20px auto}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>İncil müraciətləri</h1>
+<p class="sub">Bərdə Xidməti Qrup</p>
+<p id="msg"></p>
+<form id="in"><p><input id="un" placeholder="İstifadə adı və ya email" autocomplete="username" autocapitalize="none" required></p><p><input id="pw" type="password" placeholder="Parol" autocomplete="current-password" required></p><button>Daxil ol</button></form>
+<div id="panel" hidden><div class="stats" id="stats"></div><p><input id="q" placeholder="Ad, telefon və ya rayon axtar"></p><div id="list"></div><button id="out">Çıxış</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCkp0PxXTM40fZGEqvYaYIiqRwnFbbkQqI",authDomain:"imanlibibliya.firebaseapp.com",projectId:"imanlibibliya",databaseURL:"https://imanlibibliya-default-rtdb.europe-west1.firebasedatabase.app"});
+const $=id=>document.getElementById(id), auth=firebase.auth(), ref=firebase.database().ref("requests");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const ST={new:"Yeni",called:"Əlaqə saxlanıldı",done:"Çatdırıldı"}, HW={meet:"Görüşdə",post:"Poçtla",any:"Fərq etmir"};
+let data={}, filter="";
+function draw(){
+  $("stats").innerHTML=Object.entries(ST).map(([k,v])=>`<button data-f="${k}" class="${filter===k?"on":""}"><b>${Object.values(data).filter(r=>(r.status||"new")===k).length}</b>${v}</button>`).join("");
+  const q=$("q").value.toLocaleLowerCase("az");
+  const rows=Object.entries(data).sort((a,b)=>b[1].t-a[1].t).filter(([,r])=>(!filter||(r.status||"new")===filter)&&[r.name,r.phone,r.city].join(" ").toLocaleLowerCase("az").includes(q));
+  $("list").innerHTML=rows.map(([id,r])=>{
+    const g=r.guardian, tel=String((g||r).phone||"").replace(/[^\d+]/g,"");
+    let wa=tel.replace(/\D/g,""); if(wa.startsWith("0")) wa="994"+wa.slice(1);
+    return `<div class="c ${(r.status||"new")==="new"?"new":""}"><div class="h"><span class="av">${esc(String(r.name||"?").charAt(0).toLocaleUpperCase("az"))}</span><div><b>${esc(r.name)}</b><small>${esc(new Date(r.t).toLocaleString("az"))}</small></div></div>📞 ${esc(r.phone)}<br>📍 ${esc(r.city)} · Yaş: ${esc(r.age)}<br>🚚 ${esc(HW[r.how]||r.how)}
+    ${g?`<br>⚠️ Valideynlə əlaqə: ${esc(g.name)}, ${esc(g.phone)}`:""}${r.note?`<br>📝 ${esc(r.note)}`:""}
+    <div class="r"><a class="b" href="tel:${tel}">Zəng</a><a class="b" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>
+    <select data-id="${esc(id)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${r.status===k?"selected":""}>${v}</option>`).join("")}</select></div></div>`;
+  }).join("")||"<p>Müraciət yoxdur.</p>";
+}
+$("q").oninput=draw;
+$("stats").onclick=e=>{const b=e.target.closest("button"); if(b){filter=filter===b.dataset.f?"":b.dataset.f; draw();}};
+$("list").onchange=e=>{const id=e.target.dataset.id; if(id) ref.child(id).update({status:e.target.value}).catch(()=>$("msg").textContent="Status yadda saxlanmadı.");};
+$("in").onsubmit=e=>{e.preventDefault(); auth.signInWithEmailAndPassword(($("un").value.includes("@")?$("un").value.trim():$("un").value.trim().toLowerCase()+"@imanli.admin"),$("pw").value).then(()=>$("pw").value="").catch(()=>$("msg").textContent="İstifadə adı və ya parol səhvdir.");};
+$("out").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+  ref.off(); data={}; $("list").innerHTML=""; $("in").hidden=!!u; $("panel").hidden=!u; const name=u?String(u.email).split("@")[0]:""; $("msg").textContent=name;
+  if(u) ref.on("value",s=>{data=s.val()||{};draw();},()=>$("msg").textContent=name+" hesabına icazə verilməyib.");
+});
+</script>
+</body></html>
